@@ -433,13 +433,13 @@ function drawClub(st,V){
   var af=f>>1,i,x,y,j,mood=MOOD[Math.max(0,st.cur)%10],snare=st.dmc===2,kick=st.dmc===1,game=V.game,GG=V.G,now=V.now;
   g.drawImage(bg,0,0);
   for(x=4;x<256;x+=8){i=x>>3;y=20+Math.round(4*Math.abs(Math.sin(x*Math.PI/32)));if(((i+Math.floor(af/6))&1)===0)R(x-1,y+1,3,4,(i&2)?RD:WH);else R(x,y+1,1,2,GR)}
-  var flick=(af%53===3||af%53===5)?(Math.floor(af/53)*7)%11:-1;
-  'BLUE SPRUCE'.split('').forEach(function(ch,k){text(ch,70+k*11-(k>4?5:0),33,k===flick?BL:mood,2)});   // the club's name in neon
+  var flick=(af%53===3||af%53===5)?(Math.floor(af/53)*7)%12:-1;
+  text('THE',56,37,flick===11?BL:mood);'BLUE SPRUCE'.split('').forEach(function(ch,k){text(ch,86+k*11-(k>4?5:0),33,k===flick?BL:mood,2)});   // the club's name in neon
   R(32,48,192,9,mood);R(32,48,192,2,BL);for(x=32;x<224;x+=16){R(x+1,57,14,3,mood);R(x+3,60,10,2,mood);R(x+6,62,4,1,mood)}
   if(V.lamps)[[84,st.p2>0],[110,st.tri>0],[144,st.p1>0],[180,st.noi>2||st.dmc>0]].forEach(function(l){
     R(l[0]-3,64,7,3,BL);R(l[0]-2,67,5,2,BL);
     if(l[1]){g.fillStyle=mood;for(var yy=69;yy<96;yy++){var hw=2+((yy-69)*6/26|0);for(var xx=l[0]-hw;xx<=l[0]+hw;xx++)if((xx+yy)&1)g.fillRect(xx,yy,1,1)}}});
-  for(x=40;x<224;x+=16)R(x,145,4,3,st.on&&(snare||((x>>4)+Math.floor(af/3))&1)?W2:W0);
+  for(x=40;x<224;x+=16){if(st.on&&(((x>>4)+Math.floor(af/3))&1)){R(x,145,4,3,snare?WH:[RD,GR,GD][(x>>4)%3]);R(x+1,144,2,1,snare?WH:[RD,GR,GD][(x>>4)%3])}else R(x,145,4,3,W0)}
   for(i=0;i<7;i++){var sx=3+((i*13+Math.floor(af/9)*(i%3))%26),sy=67+((i*11+af*(1+i%2))%23);if(sx!==15&&sx!==16&&sy!==78&&sy!==79)R(sx,sy,1,1,WH)}
   [40,128,216].forEach(function(cx,k){R(cx-1,168+((af+k)%4===0?1:0),2,3,W2);R(cx,170,1,2,W1)});
   [[0,6],[-3,16],[4,20],[-6,29],[1,33],[7,35],[-9,44],[-2,47],[5,49],[11,50],[-12,52]].forEach(function(o,k){if((k+Math.floor(af/5))%3)R(240+o[0],86+o[1],2,2,(k&1)?RD:WH)});

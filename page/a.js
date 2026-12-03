@@ -21,7 +21,7 @@ function bricks(x0,y0,w,h){R(x0,y0,w,h,BR);for(var y=y0;y<y0+h;y+=8){R(x0,y,w,1,
 function drape(x){R(x,64,16,80,NV);R(x+2,64,2,80,BL);R(x+10,64,2,80,BL);R(x+6,64,1,80,K);R(x+14,64,1,80,K);R(x,141,16,3,BL)}
 function backdrop(){
   var x,y,r;R(0,0,W,H,K);
-  bricks(0,32,64,16);bricks(192,32,64,16);bricks(0,48,32,16);bricks(224,48,32,16);bricks(0,96,32,64);bricks(224,64,32,16);
+  bricks(0,32,48,16);bricks(208,32,48,16);bricks(0,48,32,16);bricks(224,48,32,16);bricks(0,96,32,64);bricks(224,64,32,16);
   R(0,122,15,38,K);R(1,123,13,37,BRS);R(3,126,9,13,K);R(4,127,7,11,BRS);R(3,143,9,15,K);R(4,144,7,13,BRS);R(11,141,2,2,BRH);
   for(x=0;x<256;x++)R(x,20+Math.round(4*Math.abs(Math.sin(x*Math.PI/32))),1,1,GR);            // light string
   // window: a small square one over the kitchen door
@@ -63,7 +63,7 @@ function backdrop(){
   R(239,141,3,2,K);
   R(235,142,10,8,RD);R(235,142,10,2,WH);R(225,151,8,9,RD);R(228,151,2,9,WH);R(225,155,8,1,WH);R(246,153,8,7,WH);R(249,153,2,7,RD);R(246,156,8,1,RD);
   // sign board and text box frame
-  R(64,32,128,16,K);R(65,33,2,14,BL);R(189,33,2,14,BL);
+  R(48,32,160,16,K);R(49,33,2,14,BL);R(205,33,2,14,BL);
   R(0,192,256,48,K);R(2,194,252,44,WH);R(4,196,248,40,K);R(2,194,2,2,K);R(252,194,2,2,K);R(2,236,2,2,K);R(252,236,2,2,K);
 }
 function hexc(c){return [parseInt(c.substr(1,2),16),parseInt(c.substr(3,2),16),parseInt(c.substr(5,2),16)]}
