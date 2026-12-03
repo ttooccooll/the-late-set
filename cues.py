@@ -40,8 +40,14 @@ def describe(s, b, strict=False):
     med = lambda ev: sorted(e['sh'] for e in ev)[len(ev) // 2] if ev else None
     shb, sha = med(pitched(b - W, b - eps)), med(pitched(b - eps, b + W))
     drums = lambda a, c: len(_win(s, 'noi', a, c)) + len(_win(s, 'dmc', a, c))
-    fill = (sum(1 for e in _win(s, 'dmc', b - 2.5, b - eps) if e['n'] in ('n', 't', 'u'))
-            + sum(1 for e in _win(s, 'noi', b - 2.5, b - eps) if KIT.get(id(e['inst'])) in ('s', 'S')))
+    def hits(a, c):
+        return (sum(1 for e in _win(s, 'dmc', a, c) if e['n'] in ('n', 't', 'u'))
+                + sum(1 for e in _win(s, 'noi', a, c) if KIT.get(id(e['inst'])) in ('s', 'S')))
+    toms_now = sum(1 for e in _win(s, 'dmc', b - 2.0, b - eps) if e['n'] in ('t', 'u'))
+    usual = sorted(hits(b - 2.0 - k, b - k - eps) for k in (2.0, 4.0, 6.0, 8.0, 10.0, 12.0))[3]      # the groove's own busyness
+    usual_toms = max(sum(1 for e in _win(s, 'dmc', b - 2.0 - k, b - k - eps) if e['n'] in ('t', 'u')) for k in (4.0, 6.0, 8.0, 10.0, 12.0))
+    raw = hits(b - 2.0, b - eps)
+    fill = raw if (raw >= 4 and raw >= usual + 3) or (toms_now >= 2 and usual_toms == 0 and raw >= 3) else 0
     crash = any(KIT.get(id(e['inst'])) == 'c' for e in _win(s, 'noi', b - .26, b + .3))
     p1b, p1a = _win(s, 'p1', b - W, b - eps), _win(s, 'p1', b - eps, b + W)
     name = lambda ev: max(set(INAME.get(id(e['inst']), '?') for e in ev), key=[INAME.get(id(e['inst']), '?') for e in ev].count) if ev else None
@@ -54,7 +60,7 @@ def describe(s, b, strict=False):
     if sum(hb) and sum(ha):
         c0 = _cos(hb, ha); best = max(_cos(hb[-k:] + hb[:-k], ha) for k in range(1, 12))
         if best > .8 and best - c0 > .35:
-            return 'GUS ROLLS INTO IT AND THE WHOLE BAND CHANGES KEY.' if fill >= 4 else 'THE WHOLE BAND JUST CHANGED KEY.'
+            return 'GUS ROLLS INTO IT AND THE WHOLE BAND CHANGES KEY.' if fill else 'THE WHOLE BAND JUST CHANGED KEY.'
     if na in SOLO and nb not in SOLO:
         return 'RUDY STEPS UP AND STARTS HIS SOLO.'
     if drums(b - Q, b - eps) >= Q and not near('p1', b - Q, b - eps) and not near('p2', b - Q, b - eps) and near('p1', b - eps, b + 3):
@@ -62,15 +68,14 @@ def describe(s, b, strict=False):
         if near('tri', b - Q, b - eps):
             return 'AMOS AND GUS SET UP THE GROOVE. NOW RUDY COMES IN.' if first else 'AMOS AND GUS HELD IT DOWN. NOW RUDY IS BACK IN.'
         return 'GUS SETS IT UP ALONE, AND NOW RUDY COMES IN.' if first else 'GUS HAD THAT STRETCH TO HIMSELF. NOW RUDY IS BACK IN.'
-    if fill >= 4 and crash:
+    if fill and crash:
         return 'GUS ROLLS AROUND THE KIT AND CRASHES INTO THE NEXT PART.'
     if drums(b - Q, b - eps) == 0 and drums(b - eps, b + 4) >= 3:
         return 'GUS COMES IN AND THE TUNE STARTS TO MOVE.'
     if drums(b - 4, b - eps) >= 4 and drums(b - eps, b + Q) == 0:
         return 'GUS LAYS OUT. THE ROOM GETS QUIET.'
-    if fill >= 4:
-        toms = sum(1 for e in _win(s, 'dmc', b - 2.5, b - eps) if e['n'] in ('t', 'u'))
-        return 'GUS TUMBLES DOWN THE TOMS.' if toms >= 2 else 'GUS FIRES OFF A FILL ON THE SNARE.'
+    if fill:
+        return 'GUS TUMBLES DOWN THE TOMS.' if toms_now >= 2 else 'GUS FIRES OFF A FILL ON THE SNARE.'
     if not near('p1', b - (Q if strict else 3), b - eps) and near('p1', b - eps, b + 3):
         return 'RUDY COMES BACK IN WITH THE TUNE.' if near('p1', -99, b - eps) else 'RUDY COMES IN WITH THE TUNE.'
     if not near('tri', b - Q, b - eps) and near('tri', b - eps, b + 4):

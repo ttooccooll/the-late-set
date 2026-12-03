@@ -76,6 +76,10 @@ main ol li::marker{color:var(--gold)}
 main b{color:var(--gold);font-weight:400}
 .tracks span{color:var(--gray)}
 .note{color:var(--gray);font-size:20px}
+#sharetext{display:block;width:100%;margin:0 0 12px;padding:10px;background:#000;color:var(--white);border:2px solid var(--dim);border-radius:3px;font:400 20px/1.25 var(--tt);resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:400 9px/1.4 var(--px);text-transform:uppercase;color:var(--gray);text-decoration:none;background:#000;border:2px solid var(--dim);border-radius:4px;padding:9px 10px;cursor:pointer}
+.chip:hover{color:var(--white);border-color:var(--white)}
 main dt{color:var(--gold);margin-top:16px}
 main dd{margin:2px 0 0}
 </style>
@@ -143,6 +147,26 @@ main dd{margin:2px 0 0}
 <p>The picture is drawn in code inside the old console's limits: 256 by 240 pixels, its fixed colours, four background palettes and three-colour sprites. Each player on stage moves to one channel of the sound chip.</p>
 </section>
 <section class="box">
+<h2 id="share">Pass it on</h2>
+<p>If you liked the set, tell somebody. Edit the note if you like. Each button only opens that site with the note filled in.</p>
+<textarea id="sharetext" rows="3" aria-label="The note to share"></textarea>
+<p class="chips">
+<button type="button" class="chip" id="s-copy">Copy</button>
+<button type="button" class="chip" id="s-native" hidden>Share...</button>
+<a class="chip" id="s-x" target="_blank" rel="noopener">X</a>
+<a class="chip" id="s-bsky" target="_blank" rel="noopener">Bluesky</a>
+<a class="chip" id="s-threads" target="_blank" rel="noopener">Threads</a>
+<a class="chip" id="s-fb" target="_blank" rel="noopener">Facebook</a>
+<a class="chip" id="s-reddit" target="_blank" rel="noopener">Reddit</a>
+<a class="chip" id="s-li" target="_blank" rel="noopener">LinkedIn</a>
+<a class="chip" id="s-wa" target="_blank" rel="noopener">WhatsApp</a>
+<a class="chip" id="s-tg" target="_blank" rel="noopener">Telegram</a>
+<a class="chip" id="s-mail">Email</a>
+<button type="button" class="chip" id="s-nostr">Nostr</button>
+</p>
+<p class="note" id="sharenote" aria-live="polite"></p>
+</section>
+<section class="box">
 <h2 id="questions">Questions</h2>
 <dl>
 {{FAQ}}
@@ -167,6 +191,38 @@ function shut(){box.hidden=true;fr.removeAttribute('src')}
 [].forEach.call(document.querySelectorAll('a.shop'),function(el){el.addEventListener('click',function(e){if(framed)return;e.preventDefault();box.hidden=false;fr.src=el.href;document.getElementById('shopx').focus()})});
 document.getElementById('shopx').addEventListener('click',shut);box.addEventListener('click',function(e){if(e.target===box)shut()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!box.hidden)shut()})})();
+</script>
+<script>
+// Sharing: plain links to each site's own compose page. Nostr posts through the visitor's own signing extension when there is one.
+(function(){var $=function(i){return document.getElementById(i)},E=encodeURIComponent,ta=$('sharetext'),note=$('sharenote');
+var url=location.origin+location.pathname.replace(/about\.html$/,''),best=0;
+try{var sv=JSON.parse(localStorage.getItem('late-set'));if(sv&&sv.top)best=Math.max(sv.top[0]|0,sv.top[1]|0,sv.top[2]|0)}catch(e){}
+ta.value='The Late Set: an 8-bit Christmas jazz club game. Clap, woot and keep your sweetheart talking while the band plays carols as chiptune jazz.'+(best?' My best night at the Blue Spruce: '+best+' points.':'');
+function links(){var t=ta.value.trim(),both=E(t+' '+url);
+  $('s-x').href='https://twitter.com/intent/tweet?text='+E(t)+'&url='+E(url);
+  $('s-bsky').href='https://bsky.app/intent/compose?text='+both;
+  $('s-threads').href='https://www.threads.net/intent/post?text='+both;
+  $('s-fb').href='https://www.facebook.com/sharer/sharer.php?u='+E(url);
+  $('s-reddit').href='https://www.reddit.com/submit?url='+E(url)+'&title='+E('The Late Set: an 8-bit Christmas jazz club game');
+  $('s-li').href='https://www.linkedin.com/sharing/share-offsite/?url='+E(url);
+  $('s-wa').href='https://wa.me/?text='+both;
+  $('s-tg').href='https://t.me/share/url?url='+E(url)+'&text='+E(t);
+  $('s-mail').href='mailto:?subject='+E('The Late Set')+'&body='+both}
+ta.addEventListener('input',links);links();
+function copy(text,done){var t=document.createElement('textarea'),ok=false;t.value=text;t.style.cssText='position:fixed;left:-999px;top:0;opacity:0';document.body.appendChild(t);
+  try{t.select();ok=document.execCommand('copy')}catch(e){}document.body.removeChild(t);
+  if(ok){done(true);return}try{navigator.clipboard.writeText(text).then(function(){done(true)},function(){done(false)})}catch(e){done(false)}}
+$('s-copy').addEventListener('click',function(){copy(ta.value.trim()+' '+url,function(ok){note.textContent=ok?'Copied.':'Could not copy. Select the note and copy it by hand: the link is '+url})});
+if(navigator.share){$('s-native').hidden=false;$('s-native').addEventListener('click',function(){navigator.share({title:'The Late Set',text:ta.value.trim(),url:url}).catch(function(){})})}
+var RELAYS=['wss://relay.damus.io','wss://nos.lol','wss://relay.primal.net'];
+$('s-nostr').addEventListener('click',function(){var text=ta.value.trim()+' '+url;
+  if(!window.nostr){copy(text,function(ok){note.textContent=ok?'Copied. Paste it into your Nostr app. (With a signing extension such as Alby, this button posts for you.)':'Copy the note by hand and paste it into your Nostr app.'});return}
+  note.textContent='Waiting for your extension to sign the note...';
+  var ev={kind:1,created_at:Math.floor(Date.now()/1000),tags:[['r',url],['t','chiptune'],['t','jazz']],content:text};
+  Promise.resolve(window.nostr.signEvent(ev)).then(function(sig){var ok=0;
+    return Promise.all(RELAYS.map(function(u){return new Promise(function(res){var done=false,ws;function fin(v){if(done)return;done=true;if(v)ok++;try{ws.close()}catch(e){}res()}
+      try{ws=new WebSocket(u);ws.onopen=function(){ws.send(JSON.stringify(['EVENT',sig]))};ws.onmessage=function(m){try{var d=JSON.parse(m.data);if(d[0]==='OK'&&d[1]===sig.id)fin(d[2])}catch(e){}};ws.onerror=function(){fin(false)};setTimeout(function(){fin(false)},6000)}catch(e){fin(false)}})})).then(function(){note.textContent=ok?'Posted to '+ok+' of '+RELAYS.length+' relays.':'No relay accepted the note. Try Copy and post it from your app.'})
+  }).catch(function(){note.textContent='Nothing was posted.'})})})();
 </script>
 </body>
 </html>

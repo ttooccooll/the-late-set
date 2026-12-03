@@ -227,7 +227,7 @@ document.addEventListener('visibilitychange',function(){if(document.hidden&&scre
 
 // ---- menus: arrows and Enter, or point and click ----
 var TITLE=[['DATE NIGHT',function(){mode='game';startStage(0)}],['JUST LISTEN',function(){mode='listen';startStage(0)}],['STAGE SELECT',function(){go('stages')}],['MORE',function(){moreSel=0;go('more')}]];
-var MORE=[['RECORDS','YOUR BEST NIGHTS AND STAMPS','records'],['MERCH TABLE','THE RECORD, AND A TIP JAR','merch'],['CREDITS','HOW THIS WAS MADE','credits'],['BACK','BACK TO THE TITLE','title']];
+var MORE=[['RECORDS','YOUR BEST NIGHTS AND STAMPS','records'],['MERCH TABLE','THE RECORD, AND A TIP JAR','merch'],['CREDITS','HOW THIS WAS MADE','credits'],['TELL A FRIEND','A LINK YOU CAN PASS ON','share'],['BACK','BACK TO THE TITLE','title']];
 var MERCH=['Back','Buy the record, at directcurrent.space','Show the tip jar QR code','Copy the tip jar address','Why bitcoin, and the easy way to pay. Opens the how-to page.'];
 function titleLabel(i){return i===0&&unlocked(1)?LV[lvl].n:TITLE[i][0]}
 function modeName(){return mode==='game'?LV[lvl].n:'JUST LISTEN'}
@@ -254,7 +254,7 @@ function nav(dx,dy){
   else if(screen==='title'){if(dx)sel^=1;if(dy)sel^=2}
   else if(screen==='stages'){if(dy)stageSel=(stageSel+12+dy)%12;else if(stageSel===1)cycleMode(dx);else return}
   else if(screen==='credits'){if(dx){turn(dx);sfx('blip');render();return}credSel=credSel===0?2:0}
-  else if(screen==='more'){if(!dy)return;moreSel=(moreSel+4+dy)%4}
+  else if(screen==='more'){if(!dy)return;moreSel=(moreSel+MORE.length+dy)%MORE.length}
   else if(screen==='records'){if(!dy)return;recSel=(recSel+10+dy)%10}
   else if(screen==='merch'){try{$('buy').blur()}catch(e){}if(showQR)showQR=false;else if(dy)merchSel=(merchSel+5+dy)%5;else return;layout()}
   else return;
@@ -264,7 +264,7 @@ function ok(){
   else if(screen==='title'){sfx('ok');TITLE[sel][1]()}
   else if(screen==='stages'){sfx('ok');if(stageSel===0)go('title');else if(stageSel===1){cycleMode(1);live(label())}else startStage(stageSel-2)}
   else if(screen==='credits'){if(credSel===0){sfx('ok');go('more')}else{sfx('blip');turn(credSel===1?-1:1)}}
-  else if(screen==='more'){sfx('ok');go(MORE[moreSel][2])}
+  else if(screen==='more'){sfx('ok');if(MORE[moreSel][2]==='share')about('share');else go(MORE[moreSel][2])}
   else if(screen==='records'){if(recSel===0){sfx('ok');go('more')}else sfx('blip')}
   else if(screen==='merch'){sfx('ok');if(showQR)showQR=false;else if(merchSel===0)go('more');else if(merchSel===1){try{$('buy').click()}catch(e){}}else if(merchSel===2){showQR=true;live(label())}else if(merchSel===3)copyTip();else about('why-bitcoin');layout()}
   render()}
@@ -375,7 +375,7 @@ function drawStages(){
 var STAR=['...#...','..###..','#######','.#####.','.#####.','##...##'];
 function drawMore(){
   var af=f>>1,i;R(0,0,W,H,K);snow(af,30,240);bulbs(3,af);ctext('MORE',18,GD);
-  for(i=0;i<4;i++){var on=i===moreSel,y=62+i*30;if(on&&((af&3)||still))text('>',16,y,RD);text(MORE[i][0],32,y,on?GD:WH);if(i<3)text(MORE[i][1],32,y+11,'#7C7C7C');
+  for(i=0;i<MORE.length;i++){var on=i===moreSel,y=50+i*30;if(on&&((af&3)||still))text('>',16,y,RD);text(MORE[i][0],32,y,on?GD:WH);if(i<MORE.length-1)text(MORE[i][1],32,y+11,'#7C7C7C');
     (function(i){hit(8,y-8,240,28,ok,function(){moreSel=i})})(i)}
 }
 function drawRecords(){
@@ -442,7 +442,7 @@ function drawClub(st,V){
   [40,128,216].forEach(function(cx,k){R(cx-1,168+((af+k)%4===0?1:0),2,3,W2);R(cx,170,1,2,W1)});
   [[0,6],[-3,16],[4,20],[-6,29],[1,33],[7,35],[-9,44],[-2,47],[5,49],[11,50],[-12,52]].forEach(function(o,k){if((k+Math.floor(af/5))%3)R(240+o[0],86+o[1],2,2,(k&1)?RD:WH)});
   R(240,79,1,7,GD);R(237,82,7,1,GD);R(239,81,3,3,GD);R(238,84,1,1,GD);R(242,84,1,1,GD);R(240,82,1,1,WH);if(Math.floor(af/4)&1){R(240,78,1,1,WH);R(236,82,1,1,WH);R(244,82,1,1,WH)}
-  disc(180,134,7,WH);disc(180,134,kick?4:2,kick?RD:GR);R(62,96,3,3,RD);R(60,97,2,2,RD);R(65,97,2,2,RD);R(63,97,1,1,SK);R(73,124,8,2,WH);R(73,123,5,1,DK);R(80,124,1,2,WH);
+  disc(180,134,7,WH);disc(180,134,kick?4:2,kick?RD:GR);R(73,124,8,2,WH);R(73,123,5,1,DK);R(80,124,1,2,WH);
   var hit=st.noi>=3;R(150,121+(hit?1:0),11,1,GD);R(150,123,11,1,GD);R(197,116,13,1,GD);R(199,115,9,1,GD);R(203,114,1,1,WH);
   var pa=st.p2>0,ba=st.tri>0,sa=st.p1>0,b1=pa&&(f&4)?1:0,b2=ba&&((f+2)&4)?1:0,b3=sa&&(f&4)?1:0,b4=(kick||snare)?1:0,p=SP.keys;
   R(79,129,11,3,p.b);R(79,132,3,9,p.b);R(77,141,5,2,p.a);R(84,118+b1,7,11,p.b);R(78,122+b1,7,3,p.b);R(76,122+(pa?(f&1):0),3,2,p.a);
