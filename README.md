@@ -1,7 +1,7 @@
 # The Late Set
 
 An 8-bit game for the browser. It's Christmas Eve at a jazz club: you hold Clap, Woot and Talk at the right moments to
-keep your sweetheart happy without getting thrown out by the club owner. The band plays ten Christmas carols as modern
+keep your sweetheart happy without getting thrown out of the Blue Spruce by its owner. The band plays ten Christmas carols as modern
 jazz on an emulation of the NES sound chip. The first screenful is the game; below it is a plain page with how to play,
 the track list and how the tip jar works.
 

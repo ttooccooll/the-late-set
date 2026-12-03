@@ -330,7 +330,7 @@ document.addEventListener('keydown',function(e){
   render()});
 
 // ================= screens =================
-var CARDS=["DATE NIGHT AT THE JAZZ CLUB. DON'T BLOW IT.",'TALK WITH YOUR SWEETHEART BEFORE YOUR SWEETHEART GETS BORED.',"THE CLUB OWNER HATES CHATTER. WAIT TILL HE'S IN THE KITCHEN.",'CLAP WHEN A SOLO ENDS, AND WHEN THE TUNE DOES.','HEAR A HOT LICK? WOOT.','NOBODY TELLS YOU WHEN. LISTEN TO THE BAND.'];
+var CARDS=['DATE NIGHT AT THE BLUE SPRUCE, A JAZZ DIVE ON COAL STREET.','TALK WITH YOUR SWEETHEART BEFORE YOUR SWEETHEART GETS BORED.',"THE CLUB OWNER HATES CHATTER. WAIT TILL HE'S IN THE KITCHEN.","CLAP WHEN THE BAND IS KILLING IT. DON'T BE AWKWARD.",'HEAR A HOT LICK? WOOT.','NOBODY TELLS YOU WHEN. LISTEN TO THE BAND.'];
 var CRED=[['SOUND','EVERY NOTE IS AN EMULATED NES SOUND CHIP: TWO PULSE WAVES, A TRIANGLE, A NOISE CHANNEL AND SOME 1-BIT DRUM SAMPLES. NOTHING ELSE.'],
  ['MUSIC','TEN OLD CAROLS, ALL PUBLIC DOMAIN, REHARMONISED AS MODERN JAZZ. THE CHANGES, THE ODD METERS AND EVERY SOLO ARE WRITTEN OUT NOTE BY NOTE.'],
  ['PICTURE',"DRAWN IN CODE INSIDE THE OLD CONSOLE'S LIMITS: 256 BY 240 PIXELS, ITS FIXED COLOURS, FOUR BACKGROUND PALETTES AND THREE-COLOUR SPRITES. EACH PLAYER MOVES TO ONE SOUND CHANNEL."],
@@ -433,8 +433,8 @@ function drawClub(st,V){
   var af=f>>1,i,x,y,j,mood=MOOD[Math.max(0,st.cur)%10],snare=st.dmc===2,kick=st.dmc===1,game=V.game,GG=V.G,now=V.now;
   g.drawImage(bg,0,0);
   for(x=4;x<256;x+=8){i=x>>3;y=20+Math.round(4*Math.abs(Math.sin(x*Math.PI/32)));if(((i+Math.floor(af/6))&1)===0)R(x-1,y+1,3,4,(i&2)?RD:WH);else R(x,y+1,1,2,GR)}
-  var flick=(af%53===3||af%53===5)?2:-1;
-  ['J','A','Z','Z'].forEach(function(ch,k){text(ch,104+k*12,33,k===flick?BL:mood,2)});
+  var flick=(af%53===3||af%53===5)?(Math.floor(af/53)*7)%11:-1;
+  'BLUE SPRUCE'.split('').forEach(function(ch,k){text(ch,70+k*11-(k>4?5:0),33,k===flick?BL:mood,2)});   // the club's name in neon
   R(32,48,192,9,mood);R(32,48,192,2,BL);for(x=32;x<224;x+=16){R(x+1,57,14,3,mood);R(x+3,60,10,2,mood);R(x+6,62,4,1,mood)}
   if(V.lamps)[[84,st.p2>0],[110,st.tri>0],[144,st.p1>0],[180,st.noi>2||st.dmc>0]].forEach(function(l){
     R(l[0]-3,64,7,3,BL);R(l[0]-2,67,5,2,BL);
