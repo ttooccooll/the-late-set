@@ -32,7 +32,7 @@ Any other static host works too. Build with the address and upload `album/`:
 
 | What | Where |
 | --- | --- |
-| Shop link and embedded checkout (`directcurrent.space/checkout/the-late-set` and `/embed/the-late-set`) | `SHOP` and `EMBED` in `page/game.js`, `SHOP` in `assemble.py`, two links in `page/shell.html` |
+| Shop link and embedded checkout (`directcurrent.space/checkout/the-late-set`, the same page Direct Current's own widget frames) | `SHOP` and `EMBED` in `page/game.js`, `SHOP` in `assemble.py`, two links in `page/shell.html` |
 | Tip jar Lightning address | `TIP` in `page/game.js`; the QR code in `page/qr.txt` must be regenerated to match |
 | Page title, description, FAQ, track notes | top of `assemble.py` |
 | The text page under the game | `page/shell.html` |

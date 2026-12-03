@@ -276,7 +276,8 @@ window.addEventListener('scroll',function(){if(!inGame()&&screen==='play'&&mode=
 $('app').addEventListener('wheel',function(e){if(screen==='play'&&!pm)e.preventDefault()},{passive:false});
 // Buy the record: the Direct Current checkout opens here, in a frame. If this page is itself inside someone else's frame,
 // other sites cannot be framed, so there the link opens the same checkout in a new tab.
-var EMBED='https://directcurrent.space/embed/the-late-set',framed=true;try{framed=window.top!==window.self}catch(e){}
+var EMBED='https://directcurrent.space/checkout/the-late-set',   // the page Direct Current's own widget frames
+    framed=true;try{framed=window.top!==window.self}catch(e){}
 function shopOpen(){if(screen==='play'&&mode==='game')pauseMenu();$('shop').hidden=false;$('shopframe').src=EMBED;try{$('shopx').focus()}catch(e){}}
 function shopClose(){$('shop').hidden=true;$('shopframe').removeAttribute('src')}
 [].forEach.call(document.querySelectorAll('a.shop'),function(el){el.addEventListener('click',function(e){if(framed)return;e.preventDefault();shopOpen()})});

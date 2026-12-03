@@ -210,12 +210,12 @@ article dd{margin:4px 0 0}
 <style>
 .shopbox{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.86);padding:12px}
 .shopbox[hidden]{display:none}
-.shopbox div{position:relative;width:min(400px,100%);height:min(640px,100%);background:#f6f2ea;border:4px solid var(--gold);border-radius:8px;overflow:hidden}
+.shopbox div{position:relative;width:min(460px,100%);height:min(720px,100%);background:#f6f2ea;border:4px solid var(--gold);border-radius:8px;overflow:hidden}
 .shopbox iframe{width:100%;height:100%;border:0;display:block}
 .shopbox button{position:absolute;top:6px;right:6px;z-index:2;font:400 11px/1 var(--px);color:#000;background:var(--gold);border-radius:4px;padding:9px 10px}
 </style>
 <div class="shopbox" id="shop" hidden role="dialog" aria-modal="true" aria-label="Buy The Late Set soundtrack">
-  <div><button id="shopx" aria-label="Close the shop">X</button><iframe id="shopframe" title="Direct Current checkout for The Late Set" loading="lazy"></iframe></div>
+  <div><button id="shopx" aria-label="Close the shop">X</button><iframe id="shopframe" title="Direct Current checkout for The Late Set" allow="clipboard-write"></iframe></div>
 </div>
 
 <script>
@@ -594,7 +594,8 @@ window.addEventListener('scroll',function(){if(!inGame()&&screen==='play'&&mode=
 $('app').addEventListener('wheel',function(e){if(screen==='play'&&!pm)e.preventDefault()},{passive:false});
 // Buy the record: the Direct Current checkout opens here, in a frame. If this page is itself inside someone else's frame,
 // other sites cannot be framed, so there the link opens the same checkout in a new tab.
-var EMBED='https://directcurrent.space/embed/the-late-set',framed=true;try{framed=window.top!==window.self}catch(e){}
+var EMBED='https://directcurrent.space/checkout/the-late-set',   // the page Direct Current's own widget frames
+    framed=true;try{framed=window.top!==window.self}catch(e){}
 function shopOpen(){if(screen==='play'&&mode==='game')pauseMenu();$('shop').hidden=false;$('shopframe').src=EMBED;try{$('shopx').focus()}catch(e){}}
 function shopClose(){$('shop').hidden=true;$('shopframe').removeAttribute('src')}
 [].forEach.call(document.querySelectorAll('a.shop'),function(el){el.addEventListener('click',function(e){if(framed)return;e.preventDefault();shopOpen()})});
