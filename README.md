@@ -2,8 +2,8 @@
 
 An 8-bit game for the browser. It's Christmas Eve at a jazz club: you hold Clap, Woot and Talk at the right moments to
 keep your sweetheart happy without getting thrown out of the Blue Spruce by its owner. The band plays ten Christmas carols as modern
-jazz on an emulation of the NES sound chip. The first screenful is the game; below it is a plain page with how to play,
-the track list and how the tip jar works.
+jazz on an emulation of the NES sound chip. The game is one screen that never scrolls (`index.html`). The manual is a
+separate page in the same style (`about.html`): how to play, the track list and how the tip jar works.
 
 Everything the site needs is in `album/`. It is a static site with no server code.
 
@@ -35,7 +35,7 @@ Any other static host works too. Build with the address and upload `album/`:
 | Shop link and embedded checkout (`directcurrent.space/checkout/the-late-set`, the same page Direct Current's own widget frames) | `SHOP` and `EMBED` in `page/game.js`, `SHOP` in `assemble.py`, two links in `page/shell.html` |
 | Tip jar Lightning address | `TIP` in `page/game.js`; the QR code in `page/qr.txt` must be regenerated to match |
 | Page title, description, FAQ, track notes | top of `assemble.py` |
-| The text page under the game | `page/shell.html` |
+| The manual page | `page/about.html` |
 
 The shop links expect a Direct Current product named exactly "The Late Set". Until it exists they lead to a "Product not
 found" page. On the site, Buy the Record opens the Direct Current checkout in a frame over the page. If the game is
@@ -43,13 +43,14 @@ itself shown inside another site's frame, the same button opens the checkout in 
 
 ## How it is put together
 
-    page/shell.html   page markup, styles, the text page and the SEO head (placeholders are filled by assemble.py)
+    page/shell.html   the game page: markup, styles and the SEO head (placeholders are filled by assemble.py)
+    page/about.html   the manual page
     page/game.js      the game
     page/a.js         palette, bitmap font and the background picture
     page/b.js         the band sprites
     page/data.js      stage names, the Just Listen story, track lengths
     page/qr.txt       the tip jar QR code as bits
-    assemble.py       builds album/index.html (plus robots.txt and sitemap.xml when it knows the address)
+    assemble.py       builds album/index.html and album/about.html (plus robots.txt and sitemap.xml when it knows the address)
 
     chip.py           NES sound chip emulation and the arranging tools
     tracks_a.py       tunes 1 to 5

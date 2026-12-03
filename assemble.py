@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build album/index.html from page/*.
+"""Build album/index.html (the game) and album/about.html (the manual) from page/*.
 
     python3 assemble.py                         # relative links only (local previews)
     python3 assemble.py --site https://example.com
@@ -66,6 +66,9 @@ for key, name in (('/*A*/', 'a.js'), ('/*B*/', 'b.js'), ('/*DATA*/', 'data.js'))
     js = js.replace(key, read(name))
 js = js.replace('/*QR*/', read('qr.txt'))
 
+ATITLE = "How to play The Late Set, the music, and the tip jar"
+ADESC = ("How to play The Late Set, the ten-track chiptune jazz soundtrack, and how to tip or buy the record "
+         "with bitcoin over Lightning, the easy way.")
 album_id, game_id = url('#album'), url('#game')
 graph = [
     {"@type": "WebSite", "@id": url('#site'), "name": "The Late Set", "description": DESC, "inLanguage": "en",
@@ -81,33 +84,49 @@ graph = [
      "description": "Ten public-domain Christmas carols rearranged as modern jazz and played on an emulation of the NES sound chip.",
      "genre": ["Chiptune", "Jazz", "Christmas music", "Video game music"], "numTracks": len(TRACKS),
      "albumProductionType": "https://schema.org/SoundtrackAlbum", "albumReleaseType": "https://schema.org/AlbumRelease",
-     "datePublished": "2026-12-03", "image": url('thumb.png'), "byArtist": {"@type": "MusicGroup", "name": "The Late Set"},
+     "datePublished": "2026-12-03", "image": url('cover.png'), "byArtist": {"@type": "MusicGroup", "name": "The Late Set"},
      "track": [{"@type": "MusicRecording", "position": i + 1, "name": f"{a} ({b})", "duration": f"PT{d // 60}M{d % 60}S",
                 "inAlbum": {"@id": album_id},
                 "audio": {"@type": "AudioObject", "contentUrl": url(f"{i + 1:02d}.mp3"), "encodingFormat": "audio/mpeg"}}
                for i, (a, b, d, _) in enumerate(TRACKS)],
      "offers": {"@type": "Offer", "url": SHOP, "availability": "https://schema.org/InStock"}},
-    {"@type": "FAQPage", "@id": url('#questions'),
+]
+agraph = [
+    {"@type": "WebPage", "@id": url('about.html'), "name": ATITLE, "description": ADESC, "inLanguage": "en",
+     "isPartOf": {"@id": url('#site')}, "about": {"@id": game_id}, **({"url": site + '/about.html'} if site else {})},
+    {"@type": "FAQPage", "@id": url('about.html#questions'),
      "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in FAQ]},
 ]
-jsonld = json.dumps({"@context": "https://schema.org", "@graph": graph}, separators=(',', ':')).replace('</', '<\\/')
+dump = lambda g: json.dumps({"@context": "https://schema.org", "@graph": g}, separators=(',', ':')).replace('</', '<\\/')
 
 tracks = '\n'.join(f'<li><b>{html.escape(a)}</b> <span>({html.escape(b)}, {d // 60}:{d % 60:02d}). {html.escape(n[0].upper() + n[1:])}.</span></li>'
                    for a, b, d, n in TRACKS)
+tracks_plain = '\n'.join(f'<li>{html.escape(a)} ({html.escape(b)}), {d // 60}:{d % 60:02d}</li>' for a, b, d, n in TRACKS)
 faq = '\n'.join(f'<dt>{html.escape(q)}</dt>\n<dd>{html.escape(a)}</dd>' for q, a in FAQ)
 canon = f'<link rel="canonical" href="{site}/">\n<meta property="og:url" content="{site}/">\n' if site else ''
+acanon = f'<link rel="canonical" href="{site}/about.html">\n<meta property="og:url" content="{site}/about.html">\n' if site else ''
 
-page = read('shell.html')
-for key, val in (('{{TITLE}}', html.escape(TITLE)), ('{{DESC}}', html.escape(DESC, quote=True)), ('{{OGTITLE}}', html.escape(OGTITLE, quote=True)),
-                 ('{{OGDESC}}', html.escape(OGDESC, quote=True)), ('{{CANON}}', canon), ('{{IMG}}', url('thumb.png')),
-                 ('{{JSONLD}}', jsonld), ('{{TRACKS}}', tracks), ('{{FAQ}}', faq), ('/*SCRIPT*/', js)):
-    assert key in page, key
-    page = page.replace(key, val)
-assert '{{' not in page.split('<script>')[0], 'unfilled placeholder'
+
+def fill(name, pairs):
+    page = read(name)
+    for key, val in pairs:
+        assert key in page, (name, key)
+        page = page.replace(key, val)
+    assert '{{' not in page.split('<script>')[0], name + ': unfilled placeholder'
+    return page
+
+
+page = fill('shell.html', (('{{TITLE}}', html.escape(TITLE)), ('{{DESC}}', html.escape(DESC, quote=True)), ('{{OGTITLE}}', html.escape(OGTITLE, quote=True)),
+                           ('{{OGDESC}}', html.escape(OGDESC, quote=True)), ('{{CANON}}', canon), ('{{IMG}}', url('thumb.png')),
+                           ('{{JSONLD}}', dump(graph)), ('{{TRACKS_PLAIN}}', tracks_plain), ('/*SCRIPT*/', js)))
+about = fill('about.html', (('{{ATITLE}}', html.escape(ATITLE, quote=True)), ('{{ADESC}}', html.escape(ADESC, quote=True)), ('{{ACANON}}', acanon),
+                            ('{{IMG}}', url('thumb.png')), ('{{AJSONLD}}', dump(agraph)), ('{{TRACKS}}', tracks), ('{{FAQ}}', faq)))
 
 os.makedirs(OUT, exist_ok=True)
 with open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8') as f:
     f.write(page)
+with open(os.path.join(OUT, 'about.html'), 'w', encoding='utf-8') as f:
+    f.write(about)
 with open(os.path.join(OUT, 'site.webmanifest'), 'w', encoding='utf-8') as f:
     json.dump({"name": "The Late Set", "short_name": "The Late Set", "description": DESC, "start_url": ".", "display": "standalone",
                "background_color": "#000000", "theme_color": "#000000",
@@ -122,5 +141,6 @@ if site:
         f.write(f"User-agent: *\nAllow: /\n\nSitemap: {site}/sitemap.xml\n")
     with open(os.path.join(OUT, 'sitemap.xml'), 'w') as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-                f'  <url><loc>{site}/</loc><lastmod>{datetime.date.today().isoformat()}</lastmod></url>\n</urlset>\n')
-print('index.html', len(page), '| title', len(TITLE), 'chars | description', len(DESC), 'chars |', 'site ' + site if site else 'no site address')
+                f'  <url><loc>{site}/</loc><lastmod>{datetime.date.today().isoformat()}</lastmod></url>\n'
+                f'  <url><loc>{site}/about.html</loc><lastmod>{datetime.date.today().isoformat()}</lastmod></url>\n</urlset>\n')
+print('index.html', len(page), '| about.html', len(about), '| title', len(TITLE), 'chars | description', len(DESC), 'chars |', 'site ' + site if site else 'no site address')

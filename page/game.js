@@ -228,7 +228,7 @@ document.addEventListener('visibilitychange',function(){if(document.hidden&&scre
 // ---- menus: arrows and Enter, or point and click ----
 var TITLE=[['DATE NIGHT',function(){mode='game';startStage(0)}],['JUST LISTEN',function(){mode='listen';startStage(0)}],['STAGE SELECT',function(){go('stages')}],['MORE',function(){moreSel=0;go('more')}]];
 var MORE=[['RECORDS','YOUR BEST NIGHTS AND STAMPS','records'],['MERCH TABLE','THE RECORD, AND A TIP JAR','merch'],['CREDITS','HOW THIS WAS MADE','credits'],['BACK','BACK TO THE TITLE','title']];
-var MERCH=['Back','Buy the record, at directcurrent.space','Show the tip jar QR code','Copy the tip jar address','Why bitcoin, and the easy way to pay. Goes to the text below the game.'];
+var MERCH=['Back','Buy the record, at directcurrent.space','Show the tip jar QR code','Copy the tip jar address','Why bitcoin, and the easy way to pay. Opens the how-to page.'];
 function titleLabel(i){return i===0&&unlocked(1)?LV[lvl].n:TITLE[i][0]}
 function modeName(){return mode==='game'?LV[lvl].n:'JUST LISTEN'}
 function cycleMode(d){var o=[0],i;if(unlocked(1))o.push(1);if(unlocked(2))o.push(2);o.push(-1);i=o.indexOf(mode==='game'?lvl:-1);i=o[(i+o.length+d)%o.length];
@@ -269,11 +269,8 @@ function ok(){
   else if(screen==='merch'){sfx('ok');if(showQR)showQR=false;else if(merchSel===0)go('more');else if(merchSel===1){try{$('buy').click()}catch(e){}}else if(merchSel===2){showQR=true;live(label())}else if(merchSel===3)copyTip();else about('why-bitcoin');layout()}
   render()}
 function back(){if(pm){if(pm.back){sfx('blip');pm.back()}}else if(screen==='merch'&&showQR){showQR=false;layout()}else if(screen==='stages'||screen==='more'){sfx('blip');go('title')}else if(screen==='credits'||screen==='records'||screen==='merch'){sfx('blip');go('more')}render()}
-// The game is the first screenful; a plain page of text sits below it. Keys belong to the game only while it is in view.
-function inGame(){return (window.pageYOffset||document.documentElement.scrollTop||0)<window.innerHeight*.5}
-function about(id){var el=document.getElementById(id);if(!el)return;if(screen==='play'&&mode==='game')pauseMenu();try{el.scrollIntoView({behavior:still?'auto':'smooth',block:'start'})}catch(e){el.scrollIntoView()}}
-window.addEventListener('scroll',function(){if(!inGame()&&screen==='play'&&mode==='game'&&!pm&&G&&!a.paused)pauseMenu()},{passive:true});
-$('app').addEventListener('wheel',function(e){if(screen==='play'&&!pm)e.preventDefault()},{passive:false});
+// The manual is a separate page, so this one never scrolls.
+function about(id){if(screen==='play'&&mode==='game')pauseMenu();location.href='about.html'+(id?'#'+id:'')}
 // Buy the record: the Direct Current checkout opens here, in a frame. If this page is itself inside someone else's frame,
 // other sites cannot be framed, so there the link opens the same checkout in a new tab.
 var EMBED='https://directcurrent.space/checkout/the-late-set',   // the page Direct Current's own widget frames
@@ -316,7 +313,7 @@ document.addEventListener('keydown',function(e){
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   var k=e.key||'',l=k.length===1?k.toLowerCase():k;
   if(!$('shop').hidden){if(k==='Escape')shopClose();return}
-  if(!inGame()||(e.target&&e.target.closest&&e.target.closest('article')))return;wake();
+  wake();
   if(pm||screen!=='play'){
     if(k==='ArrowUp'){e.preventDefault();nav(0,-1)}else if(k==='ArrowDown'){e.preventDefault();nav(0,1)}else if(k==='ArrowLeft'){e.preventDefault();nav(-1,0)}else if(k==='ArrowRight'){e.preventDefault();nav(1,0)}
     else if(k==='Enter'||k===' '){if(e.target&&e.target.id==='buy')return;e.preventDefault();if(!e.repeat)ok()}
