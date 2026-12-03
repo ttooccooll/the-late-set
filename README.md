@@ -77,12 +77,23 @@ band did not play.
 Holding a button moves the meters for as long as it is held. A tap is a short hold.
 
 - Talk fills the hearts. It costs notes while the club owner can hear it: a lot when the band is quiet, less when it
-  is loud, a little under applause, nothing while he is in the kitchen.
+  is loud, a little under applause. While he is in the kitchen it costs nothing over a loud band, and a little when
+  the band is playing soft enough to hear your table.
 - Clap earns notes at the end of a solo and the end of a tune. Woot earns them at a cue. Either costs notes at any
   other time, and more when the band is quiet. While you are doing either, the hearts drain a little faster.
 - No hearts: your sweetheart goes home. No notes: the club owner shows you out.
 
 The numbers for the three nights are in `LV` in `page/game.js`.
+
+## Video
+
+`video/` films the game for YouTube. `sim_init.js` gives the page a fake clock, so the game runs the same way every
+time and only as fast as it is stepped. `capture.py story` saves one frame per logic step, `stems.py` renders each chip
+channel on its own for the oscilloscope strips, `compose.py story` lays the frames out at 1920x1080 and encodes one
+file per tune, and `audio.py` builds the sound track from the lossless renders. `bots.py` runs scripted players through
+all ten tunes on the same fake clock, in a few seconds each, to check the balance of the three nights. The two fonts
+(Press Start 2P and VT323, both under the Open Font License) are not in the repo; put their `.ttf` files in
+`video/fonts/`.
 
 ## Tests
 

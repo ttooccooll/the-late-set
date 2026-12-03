@@ -6,3 +6,8 @@ shot_*.png
 t*_*.png
 .DS_Store
 .vercel
+video/cap_*/
+video/out_*/
+video/*.npy
+video/*.png
+video/fonts/

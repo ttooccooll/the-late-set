@@ -59,6 +59,8 @@ main.solo::before{display:none}
 .buy:focus-visible{opacity:1;color:transparent;outline:2px solid var(--gold);outline-offset:-2px}
 .tipbox{position:absolute;z-index:12;left:50%;bottom:34px;transform:translateX(-50%);width:min(90vw,320px);font:400 12px/1.4 ui-monospace,monospace;text-transform:none;padding:8px;background:#000;color:var(--white);border:2px solid var(--gold);text-align:center}
 .screen.flat::before,.screen.flat::after{display:none}
+main.lite::after{background:radial-gradient(ellipse at center,transparent 62%,rgba(0,0,0,.34) 100%)}
+main.lite .screen::before{display:none}
 .screen.flat canvas{filter:none;image-rendering:pixelated}
 .screen::before,.screen::after{content:"";position:absolute;inset:0;pointer-events:none}
 .screen::before{background:repeating-linear-gradient(to bottom,rgba(0,0,0,.22) 0 1px,transparent 1px 3px)}
@@ -89,6 +91,7 @@ main.playing .down{visibility:hidden}
 .pad button:active,.pad button.on{transform:translateY(2px);background:#1c1c1c}
 .pad button.r{border-color:var(--red)}
 .pad button.g{border-color:var(--green)}
+.pad button.q{border-color:var(--dim);color:var(--gray);box-shadow:none}
 .pad button.wide{grid-column:1/4;padding:9px 2px;border-color:var(--dim);color:var(--gray);font-size:9px}
 .pad.dim{visibility:hidden}
 main.side .pad{flex:none;width:132px;grid-template-columns:1fr;gap:10px}

@@ -77,7 +77,7 @@ function sfx1(k){try{
 
 // ================= the game =================
 var PRE={sr:['RUDY IS WINDING DOWN. SOUNDS LIKE THE END OF HIS SOLO.','RUDY NODS AT DOC. HE IS ABOUT DONE UP THERE.','RUDY IS BRINGING HIS SOLO IN FOR A LANDING.'],
-  sb:['THE BAND IS COMING TO THE END OF THIS STRETCH.','GUS IS SETTING UP WHATEVER COMES NEXT.'],
+  sb:['THE BAND IS COMING TO THE END OF THIS STRETCH.','THIS CHORUS IS NEARLY DONE. HANDS READY.'],
   e:['THE BAND TRADES LOOKS. LAST TIME THROUGH.','HERE COMES THE LAST CHORD.','THIS ONE IS ABOUT TO END.']};
 var SAY={perfC:['RIGHT ON IT. RUDY TIPS HIS CAP AT YOUR TABLE.','FIRST HANDS IN THE ROOM. THE BAND NOTICED.','ON THE BUTTON. THE CLUB OWNER ALMOST SMILES.'],
   goodC:['YOU CLAP ALONG WITH THE ROOM.','A BEAT BEHIND THE ROOM, BUT YOU GOT THERE.'],
@@ -91,6 +91,7 @@ var SAY={perfC:['RIGHT ON IT. RUDY TIPS HIS CAP AT YOUR TABLE.','FIRST HANDS IN 
   glare:['THE CLUB OWNER HEARD THAT. HE IS STARING AT YOUR TABLE.','SHH. THE CLUB OWNER TAPS HIS WATCH AT YOU.','THE CLUB OWNER POINTS AT THE SIGN: QUIET DURING THE MUSIC.'],
   cover:['THE APPLAUSE COVERED MOST OF THAT.'],loud:['THE BAND IS LOUD ENOUGH TO COVER YOU. MOSTLY.'],
   roomLoud:['THE BAND IS ROARING. A FEW WORDS WOULD GET LOST IN IT.','GUS IS HITTING HARD. NOBODY COULD HEAR A WHISPER NOW.'],roomQuiet:['THE ROOM HAS GONE QUIET. EVERY WHISPER CARRIES.','YOU COULD HEAR A SPOON DROP IN HERE.'],
+  band:['THE BAND IS PLAYING SOFT. THEY CAN HEAR YOUR TABLE.','RUDY LOOKS YOUR WAY. IT IS TOO QUIET TO TALK.','YOUR VOICE CARRIES TO THE STAGE. AMOS RAISES AN EYEBROW.'],
   banter:['YOUR SWEETHEART LAUGHS AT YOUR JOKE. A REAL LAUGH.','YOU ASK ABOUT THE COCOA. IT IS VERY GOOD.','YOUR SWEETHEART WHISPERS: I LIKE THIS ONE.','YOU COMPARE WORST GIFTS. YOUR SWEETHEART WINS.','YOUR SWEETHEART LEANS IN TO HEAR YOU.'],
   out:['THE CLUB OWNER DUCKS INTO THE KITCHEN.','SOMETHING CRASHES IN THE KITCHEN. THE CLUB OWNER GOES TO LOOK.','THE CLUB OWNER GOES TO COUNT THE TILL.'],
   back:['THE CLUB OWNER IS BACK AT HIS POST.','THE KITCHEN DOOR SWINGS. THE CLUB OWNER IS BACK.'],
@@ -98,9 +99,9 @@ var SAY={perfC:['RIGHT ON IT. RUDY TIPS HIS CAP AT YOUR TABLE.','FIRST HANDS IN 
   start:['NEW TUNE. YOUR SWEETHEART SMILES AT YOU.','NEXT ONE. YOUR SWEETHEART SETTLES IN.','THE LIGHTS DIP AND THE BAND STARTS UP AGAIN.']};
 var WARM=5;
 // three nights. Later ones drain faster, give shorter kitchen trips, tighter timing and fewer written hints, and pay more points.
-var LV=[{n:'FIRST DATE',drain:1.1,gain:6,away:[6.5,2.5],gap:[14,9],win:2.2,perf:.55,lead:3.8,crowd:.45,stray:6,glare:12,miss:5,mul:1,hints:1},
-  {n:'SECOND DATE',drain:1.2,gain:6,away:[5.5,2.5],gap:[14,9],win:1.9,perf:.45,lead:2.6,crowd:.6,stray:7,glare:14,miss:6,mul:1.5,hints:1},
-  {n:'ANNIVERSARY',drain:1.3,gain:6.5,away:[5.5,2],gap:[14,8],win:1.7,perf:.4,lead:0,crowd:.7,stray:8,glare:16,miss:7,mul:2,hints:0}],L=LV[0];
+var LV=[{n:'FIRST DATE',drain:1.1,gain:6,away:[6.5,2.5],gap:[14,9],win:2.2,perf:.55,lead:3.8,crowd:.45,stray:6,glare:12,band:.7,miss:5,mul:1,hints:1},
+  {n:'SECOND DATE',drain:1.2,gain:6,away:[5.5,2.5],gap:[14,9],win:1.9,perf:.45,lead:2.6,crowd:.6,stray:7,glare:14,band:.9,miss:6,mul:1.5,hints:1},
+  {n:'ANNIVERSARY',drain:1.3,gain:6.5,away:[5.5,2],gap:[14,8],win:1.7,perf:.4,lead:0,crowd:.7,stray:8,glare:16,band:1.1,miss:7,mul:2,hints:0}],L=LV[0];
 var STAMPS=[['first','FIRST SET','CLEAR ANY TUNE'],['ears','GOOD EARS','CATCH EVERY MOMENT IN A TUNE'],['hands','FIRST HANDS','FIVE PERFECTS IN ONE TUNE'],['talker','SMOOTH TALKER','END A TUNE WITH SIX HEARTS'],['quiet','QUIET TABLE','A TUNE WITH NO WRONG NOISE'],
   ['regular','REGULAR','CLEAR ALL TEN TUNES'],['sitting','ONE SITTING','TUNES 1 TO 10, NO CONTINUES'],['allS','STRAIGHT S','AN S ON EVERY TUNE'],['anniv','MANY RETURNS','CLEAR ALL TEN ON ANNIVERSARY']],RANK='CBAS';
 function all(l,fn){for(var i=0;i<10;i++){var b=SAVE.best[l][i];if(!b||(fn&&!fn(b)))return false}return true}
@@ -117,7 +118,7 @@ function ownerState(now){   // where the owner is: k is 0 at his post, 1 through
 function newGame(carry){var d=75,o=60;if(carry&&G&&!G.over){d=Math.max(55,G.date);o=Math.max(45,G.staff)}
   L=LV[lvl];if(!RUN||RUN.lvl!==lvl)RUN={lvl:lvl,pts:{},seq:cur===0?0:-1};if(RUN.seq!==cur)RUN.seq=-1;
   var sc=banked(cur);
-  G={date:d,staff:o,score:sc,stage0:sc,hits:0,perf:0,oops:0,streak:0,msg:'',msgT:-9999,msgP:0,pend:null,over:null,clear:false,clapT:-9,wootT:-9,talkT:-9,heartT:-9,madT:-9,lastT:0,warned:false,dT:-9999,dD:0,sT:-9999,sD:0,
+  G={date:d,staff:o,score:sc,stage0:sc,hits:0,perf:0,oops:0,streak:0,msg:'',msgT:-9999,msgP:0,pend:null,over:null,clear:false,clapT:-9,wootT:-9,talkT:-9,heartT:-9,madT:-9,bandT:-9,hear:false,lastT:0,warned:false,dT:-9999,dD:0,sT:-9999,sD:0,
     hold:{clap:false,woot:false,talk:false},until:{clap:-9,woot:-9,talk:-9},start:{clap:-9,woot:-9,talk:-9},ctx:{clap:'',woot:'',talk:''},loud:.5,frac:0,dR:0,sR:0,roomT:performance.now()};CUES=[];OW=[];cuesFor=-1;owFor=-1}
 function staff(d){G.staff=Math.max(0,Math.min(100,G.staff+d));G.sT=performance.now();G.sD=d}
 function love(d){G.date=Math.max(0,Math.min(100,G.date+d));G.dT=performance.now();G.dD=d}
@@ -131,9 +132,11 @@ function endGame(kind){if(G.over)return;upAll();G.over=kind;if(RUN)RUN.seq=-1;a.
   pm.info.push('TONIGHT '+banked(-1));live(pm.title+'. Continue is selected. Your score for the night is kept.');layout()}
 // ---- the rules. Everything is a rate: hold a button and the meters move, faster or slower with what the band is doing. ----
 // A tap is a short hold. Talking fills the hearts and costs notes while the club owner can hear it: a lot in a quiet passage,
-// little when the band is loud, nothing while he is in the kitchen. Clapping and wooting earn notes at the right moments and
+// little when the band is loud. While he is in the kitchen it costs nothing over a loud band, and a little when the band
+// plays soft enough to hear your table. Clapping and wooting earn notes at the right moments and
 // cost them at the wrong ones, and all the while your sweetheart is being ignored a little.
 function loudAt(now){var v=VIZ&&VIZ[two(cur+1)];if(!v)return .5;var k=Math.floor(now*20),x=(hx(v.p1.charAt(k))+hx(v.p2.charAt(k)))/24*.55+hx(v.noi.charAt(k))/12*.35+(hx(v.tri.charAt(k))?.1:0);return Math.max(0,Math.min(1,(x-.2)/.4))}
+function lvAt(ch,now){var v=VIZ&&VIZ[two(cur+1)];return v?hx(v[ch].charAt(Math.floor(now*20))):0}
 function cueAt(now){for(var i=0;i<CUES.length;i++){var c=CUES[i],l=c.k==='l';if(c.s!==3&&now>=c.t-(l?.2:.4)&&now<=c.t+(l?L.win+.2:L.win+1))return c}return null}
 function isOn(k,now){return G.hold[k]||now<G.until[k]}
 function down(kind){
@@ -154,7 +157,7 @@ function tick(now){
     if(c.k==='l'&&!c.h&&now>=c.t+.1){c.h=true;if(now<c.t+1){if(L.hints&&c.m)say(c.m,3);sfx('mm')}}
     if(c.k!=='l'&&!c.a&&now>=c.t+L.crowd){c.a=true;if(now<c.t+2)sfx('crowd')}
     if(c.s===0&&now>c.t+(c.k==='l'?L.win+.2:L.win)){c.s=2;if(c.k!=='l'){staff(-L.miss);G.streak=0;say(pick('miss',SAY.miss),2)}}});
-  G.loud+=(loudAt(now)-G.loud)*Math.min(1,dt*1.5);
+  G.loud+=(loudAt(now)-G.loud)*Math.min(1,dt*1.5);G.hear=G.hear?G.loud<.62:G.loud<.45;
   var c=cueAt(now),app=c&&c.k!=='l',os=ownerState(now),quiet=1-G.loud,warm=now<WARM,dD=-L.drain,dS=0,soon=!c&&CUES.some(function(q){return q.s===0&&q.k!=='l'&&q.t>now&&q.t-now<1.8});
   ['clap','woot'].forEach(function(k){
     if(!isOn(k,now)){G.ctx[k]='';return}
@@ -163,7 +166,7 @@ function tick(now){
     if(c){var right=c.k==='l'?k==='woot':(k==='clap'||c.k==='e');
       if(c.s===0||c.s===2){var late=c.s===2,perfect=!late&&Math.abs(G.start[k]-c.t)<=L.perf;c.s=1;
         if(!late){staff(right?(perfect?7:4):2);G.streak++;G.hits++;if(perfect&&right)G.perf++;G.score+=Math.round((perfect?100:60)*(right?1:.5)*(1+.1*Math.min(G.streak-1,10))*L.mul);
-          ctxSay(k,'hit'+c.t,!right?(k==='woot'?SAY.oddW[0]:SAY.oddC[0]):k==='woot'?pick(perfect?'pw':'gw',perfect?SAY.perfW:SAY.goodW):pick(perfect?'pc':'gc',perfect?SAY.perfC:SAY.goodC));
+          ctxSay(k,'hit'+c.t,!right?(k==='woot'?SAY.oddW[0]:SAY.oddC[0]):k==='woot'?(perfect&&!lvAt('p1',now)?SAY.perfW[2]:pick(perfect?'pw':'gw',perfect?SAY.perfW:SAY.goodW)):pick(perfect?'pc':'gc',perfect?SAY.perfC:SAY.goodC));
           if(c.k!=='l'&&!c.a){c.a=true;sfx('crowd')}}}
       else if(app)ctxSay(k,'more'+c.t,now-G.start[k]>1.2?SAY.more[0]:'');
       dS+=right?3:1.2;G.frac+=(right?20:8)*L.mul*dt}
@@ -172,9 +175,11 @@ function tick(now){
       if(ctxSay(k,soon?'soon':'stray',soon?pick('soon',SAY.soon):pick('no',SAY.no))){staff(-2*(L.stray/6)*(soon?.5:1));G.oops++;G.streak=0}}});
   if(isOn('talk',now)){dD+=L.gain;
     if(now-G.talkT>=.45){G.talkT=now;sfx('talk')}if(now-G.heartT>=1.1)G.heartT=now;
-    if(os.away){if(ctxSay('talk','away',pick('banter',SAY.banter)))sfx('heart')}
-    else if(warm)ctxSay('talk','warm',SAY.warm[0]);
-    else if(app&&now>=c.t+.3){dS-=1.5;ctxSay('talk','cover',SAY.cover[0])}
+    if(warm)ctxSay('talk','warm',SAY.warm[0]);
+    else if(app&&now>=c.t+.3){if(!os.away)dS-=1.5;ctxSay('talk','cover',SAY.cover[0])}
+    else if(os.away&&!G.hear){if(G.ctx.talk!=='away'){G.ctx.talk='away';if(G.sweetFor!==G.start.talk){G.sweetFor=G.start.talk;say(pick('banter',SAY.banter),3);sfx('heart')}}}
+    else if(os.away){dS-=(.4+2.4*quiet)*L.band;G.bandT=now;       // the owner is gone, but the band is playing soft and can hear your table
+      if(G.ctx.talk!=='band'){G.ctx.talk='band';if(G.bandFor!==G.start.talk){G.bandFor=G.start.talk;say(pick('band',SAY.band),3);staff(-1.5*L.band);G.oops++;G.streak=0;sfx('shh')}}}
     else{dS-=(2+8*quiet)*(L.glare/12);G.madT=now;
       if(ctxSay('talk','glare',G.loud>.7?SAY.loud[0]:pick('glare',SAY.glare))){staff(-2*(L.glare/12));G.oops++;G.streak=0;sfx('shh')}}}
   else G.ctx.talk='';
@@ -182,7 +187,7 @@ function tick(now){
   if(G.frac>=1){var w=Math.floor(G.frac);G.score+=w;G.frac-=w}
   // now and then, a word about the room: how far a voice will carry depends on the band
   if(L.hints&&now>WARM+4&&performance.now()-G.roomT>24000&&performance.now()-G.msgT>4000){
-    if(G.loud>.8){G.roomT=performance.now();say(pick('rl',SAY.roomLoud),0)}else if(G.loud<.3&&!os.away){G.roomT=performance.now();say(pick('rq',SAY.roomQuiet),0)}}
+    if(G.loud>.8){G.roomT=performance.now();say(lvAt('noi',now)>=8?SAY.roomLoud[1]:SAY.roomLoud[0],0)}else if(G.loud<.3){G.roomT=performance.now();say(pick('rq',SAY.roomQuiet),0)}}
   if(G.date<30&&!G.warned){G.warned=true;say(pick('drift',SAY.drift),1)}if(G.date>45)G.warned=false;
   if(G.staff<=0)endGame('owner');else if(G.date<=0)endGame('date');
 }
@@ -203,8 +208,10 @@ function resume(){pm=null;tryPlay();layout()}
 function toggle(){if(a.paused)tryPlay();else a.pause();layout()}
 function pauseMenu(){if(pm||screen!=='play')return;upAll();a.pause();pm={title:'PAUSED',tc:WH,info:[],sel:0,back:resume,
   items:[['RESUME',resume],['RESTART',function(){if(RUN)RUN.seq=-1;startStage(cur)}],['STAGE SELECT',function(){leave('stages')}],['TITLE',function(){leave('title')}]]};live('Paused. Resume is selected.');layout()}
+var endTok=-1;
 a.addEventListener('ended',function(){
-  if(screen!=='play')return;
+  if(screen!=='play'||endTok===playTok)return;endTok=playTok;
+  if(mode==='game'&&(!G||G.over||G.clear))return;
   if(mode==='game'&&G&&!G.over){upAll();G.clear=true;
     var gr=grade(),pts=G.score-G.stage0,was=cur,last=cur===9,got=[],b=SAVE.best[lvl][cur],wasOpen=[unlocked(1),unlocked(2)],isS=function(x){return x.g==='S'};
     SAVE.best[lvl][cur]={p:Math.max(b?b.p:0,pts),g:(b&&RANK.indexOf(b.g)>RANK.indexOf(gr))?b.g:gr};
@@ -221,7 +228,9 @@ a.addEventListener('ended',function(){
     live(pm.title+'. Grade '+gr+'. Tonight '+tot+' points.'+(got.length?' New stamp.':''));layout();return}
   if(cur<9)startStage(cur+1);else{pm={title:'THE END',tc:GR,info:['THANK YOU FOR','LISTENING.'],sel:0,items:[['TITLE',function(){leave('title')}],['MERCH TABLE',function(){leave('merch')}]]};layout()}});
 a.addEventListener('error',function(){if(screen==='play'&&!pm){pm={title:'NO SOUND',tc:RD,info:['THIS TUNE COULD','NOT BE LOADED.'],sel:0,items:[['TRY AGAIN',function(){startStage(cur)}],['TITLE',function(){leave('title')}]]};layout()}});
-a.addEventListener('play',function(){layout()});
+a.addEventListener('play',function(){if(endTok===playTok&&screen==='play'){a.pause();return}layout()});   // a lock-screen play button must not replay a tune that has ended
+try{if('mediaSession' in navigator){navigator.mediaSession.setActionHandler('play',function(){if(screen!=='play')return;if(pm){if(endTok===playTok||pm.title==='PAUSED'||pm.title==='READY?')pm.items[0][1]()}else tryPlay();render()});
+  navigator.mediaSession.setActionHandler('pause',function(){if(screen!=='play'||pm)return;if(mode==='game')pauseMenu();else a.pause();render()})}}catch(e){}
 a.addEventListener('pause',function(){if(screen==='play'&&mode==='game'&&!pm&&G&&!G.over&&!G.clear&&a.paused&&!a.ended)pauseMenu();else layout()});
 document.addEventListener('visibilitychange',function(){if(document.hidden&&screen==='play'&&mode==='game'&&!pm&&G&&!a.paused)pauseMenu()});
 
@@ -296,7 +305,7 @@ function padPress(i){if(screen!=='play'||pm)return;
   else if(i===0)startStage(cur<=0?9:cur-1);else if(i===1)toggle();else if(i===2)startStage(cur+1);else pauseMenu()}
 function layout(){
   var b=[$('b1'),$('b2'),$('b3'),$('b4')],inPlay=screen==='play',game=mode==='game',i,
-    L=game?['Clap','Woot','Talk','Pause']:['< Prev',a.paused?'Play':'Pause','Next >','Menu'],Kh=game?['C','W','T','Esc']:['Left','Space','Right','Esc'],C=game?['','r','g']:['','',''];
+    L=game?['Clap','Woot','Talk','Pause']:['< Prev',a.paused?'Play':'Pause','Next >','Menu'],Kh=game?['C','W','T','Esc']:['Left','Space','Right','Esc'],C=game?['','r','g']:['q','q','q'];
   for(i=0;i<4;i++){if(b[i].textContent!==L[i])b[i].textContent=L[i];b[i].setAttribute('data-k',Kh[i]);if(i<3)b[i].className=C[i];b[i].disabled=!inPlay||!!pm}
   $('pad').className='pad'+(!inPlay||pm?' dim':'');playing=inPlay&&!pm;awake(inPlay&&!a.paused);$('buy').hidden=!(screen==='merch'&&!showQR&&!pm);$('screen').className='screen'+(screen==='merch'&&showQR?' flat':'');if(screen!=='merch')$('tipbox').hidden=true;fit()}
 $('buy').addEventListener('mouseenter',function(){if(merchSel!==1){merchSel=1;live(label());render()}});$('buy').addEventListener('focus',function(){merchSel=1;render()});$('buy').addEventListener('click',function(){note=framed?'OPENING THE SHOP IN A NEW TAB.':'';render();setTimeout(function(){try{$('buy').blur()}catch(e){}},0)});
@@ -328,7 +337,7 @@ document.addEventListener('keydown',function(e){
   render()});
 
 // ================= screens =================
-var CARDS=['DATE NIGHT AT THE BLUE SPRUCE, A JAZZ DIVE ON COAL STREET.','TALK WITH YOUR SWEETHEART BEFORE YOUR SWEETHEART GETS BORED.',"THE CLUB OWNER HATES CHATTER. WAIT TILL HE'S IN THE KITCHEN.","CLAP WHEN THE BAND IS KILLING IT. DON'T BE AWKWARD.",'HEAR A HOT LICK? WOOT.','NOBODY TELLS YOU WHEN. LISTEN TO THE BAND.'];
+var CARDS=['DATE NIGHT AT THE BLUE SPRUCE, A JAZZ DIVE ON COAL STREET.','TALK WITH YOUR SWEETHEART BEFORE YOUR SWEETHEART GETS BORED.',"THE CLUB OWNER HATES CHATTER. TALK WHEN HE'S GONE AND THE BAND IS LOUD.","CLAP WHEN THE BAND IS KILLING IT. DON'T BE AWKWARD.",'HEAR A HOT LICK? WOOT.','NOBODY TELLS YOU WHEN. LISTEN TO THE BAND.'];
 var CRED=[['SOUND','EVERY NOTE IS AN EMULATED NES SOUND CHIP: TWO PULSE WAVES, A TRIANGLE, A NOISE CHANNEL AND SOME 1-BIT DRUM SAMPLES. NOTHING ELSE.'],
  ['MUSIC','TEN OLD CAROLS, ALL PUBLIC DOMAIN, REHARMONISED AS MODERN JAZZ. THE CHANGES, THE ODD METERS AND EVERY SOLO ARE WRITTEN OUT NOTE BY NOTE.'],
  ['PICTURE',"DRAWN IN CODE INSIDE THE OLD CONSOLE'S LIMITS: 256 BY 240 PIXELS, ITS FIXED COLOURS, FOUR BACKGROUND PALETTES AND THREE-COLOUR SPRITES. EACH PLAYER MOVES TO ONE SOUND CHANNEL."],
@@ -337,19 +346,24 @@ var CRED=[['SOUND','EVERY NOTE IS AN EMULATED NES SOUND CHIP: TWO PULSE WAVES, A
  ['JUST LISTEN','NO GAME. A SHORT STORY TURNS ITS PAGES WHILE THE TUNES PLAY.']];
 function snow(af,n,h){for(var i=0;i<n;i++){var y=(i*37+af*(1+(i%3)))%h,x=(i*61+Math.round(5*Math.sin((af+i*9)/14)))&255;R(x,y,1,1,i%5?WH:'#A4E4FC')}}
 function drawTitle(){
-  var af=f>>1,i,c,tc,lines;
+  var af=f>>1,i,c,lines;
   if(f-titleT>130){titleCard=(titleCard+1)%CARDS.length;titleT=f}
-  c=titleCard;tc=still?3:(f-titleT)/20;
-  // the club plays itself: each card is acted out on screen
-  var DG={date:80,staff:80,clapT:-9,wootT:-9,talkT:-9,heartT:-9,madT:-9},os={k:0,away:false},cheer=false,you=c===0||c===5;
-  if(c===0&&tc>1.5)DG.heartT=1.5+Math.floor((tc-1.5)/1.6)*1.6;
-  if(c===1&&tc>1.2){DG.talkT=1.2+Math.floor((tc-1.2)/2.2)*2.2;DG.heartT=DG.talkT+.2}
-  if(c===2){if(tc>.7&&tc<1.9){DG.talkT=.7;DG.madT=tc-.1;DG.staff=20}
-    os.k=tc<2.2?0:tc<3.2?tc-2.2:tc<5.4?1:tc<6.4?1-(tc-5.4):0;if(tc>3.4&&tc<5.2){DG.talkT=3.4+Math.floor((tc-3.4)/1.1)*1.1;DG.heartT=DG.talkT+.2}}
-  if(c===3&&tc>1.4&&tc<5.2){cheer=true;DG.clapT=1.4+Math.floor((tc-1.4)/.5)*.5}
-  if(c===4&&tc>1.5)DG.wootT=1.5+Math.floor((tc-1.5)/1.6)*1.6;
-  drawClub({on:true,cur:c+1,t:tc,p1:(f%44<34)?10:0,p2:(f&8)?6:0,tri:(f%10===0)?2:1,noi:(f%5===0)?6:0,dmc:(f%20===0)?1:(f%20===10?2:0)},
-    {game:true,G:DG,now:tc,os:os,cheer:cheer,lamps:false,notes:false,you:you&&((af&4)||still)});
+  c=titleCard;
+  // the street outside the club. The band is at it inside: shapes move in the windows and a few notes get out over the roof
+  var b1=(f&8)?1:0,b2=((f+4)&8)?1:0,x,y,o,r;
+  g.drawImage(bg2,0,0);bulbs(98,af);
+  var fk=(af%53===3||af%53===5)?(Math.floor(af/53)*7)%12:-1;
+  text('THE',24,117,fk===11?NV:CY);'BLUE SPRUCE'.split('').forEach(function(ch,k){text(ch,54+k*11-(k>4?5:0),113,k===fk?NV:CY,2)});
+  [[24,139,b1],[42,137,b2],[136,142,0],[151,140,b1],[164,143,b2]].forEach(function(p){R(p[0]+1,p[1]+p[2],5,5,K);R(p[0],p[1]+5+p[2],7,3,K);R(p[0],p[1]+8,7,157-p[1]-8,K)});
+  R(31,146+b1,2,7,K);R(31,152+b1,5,2,K);R(35,150+b1,1,2,K);R(51,133,2,24,K);disc(52,151,4,K);R(132,151,40,1,K);R(140,148,2,3,K);R(158,148,2,3,K);
+  for(r=0;r<7;r++){x=244-r*21;y=r&1?185:180;R(x+1,y,4,1,'#A4E4FC');R(x,y+1,6,2,'#A4E4FC');R(x+1,y+3,4,1,'#A4E4FC');R(x+8,y+1,2,2,'#A4E4FC')}   // big footprints up to the door, each as long as a sled
+  disc(96,159,5,GR);disc(96,159,2,W0);R(94,163,5,2,RD);R(95,165,1,2,RD);R(97,165,1,2,RD);R(92,157,1,1,RD);R(100,160,1,1,RD);R(96,154,1,1,RD);
+  for(r=17;r<72;r+=18){o=spruceRow(r-1);R(224-o.w,100+r-1,3,1,WH);R(224+o.w-2,100+r-1,3,1,WH)}
+  [[0,10],[-4,22],[5,27],[-8,38],[2,43],[9,46],[-12,56],[-3,60],[7,63],[14,65],[-16,68]].forEach(function(q,k){if((k+Math.floor(af/5))%3)R(224+q[0],100+q[1],2,2,(k%3)===0?GD:(k&1)?RD:WH)});
+  R(224,93,1,7,GD);R(221,96,7,1,GD);R(223,95,3,3,GD);R(224,96,1,1,WH);if(Math.floor(af/4)&1){R(224,92,1,1,WH);R(220,96,1,1,WH);R(228,96,1,1,WH)}
+  if(!still&&f%14===0&&f!==tnF){tnF=f;tn.push({x:20+(f%5)*5,y:88,a:0})}
+  for(i=tn.length-1;i>=0;i--){o=tn[i];if(f!==o.f){o.f=f;o.a++;o.y-=1}if(o.y<52){tn.splice(i,1);continue}x=o.x+Math.round(2*Math.sin(o.a/3));R(x+2,o.y,1,6,WH);R(x,o.y+4,3,2,WH);R(x+3,o.y,2,1,GD);R(x+4,o.y+1,1,2,GD)}
+  for(i=0;i<26;i++){y=48+((i*37+af*(1+(i%3)))%142);x=(i*61+Math.round(5*Math.sin((af+i*9)/14)))&255;R(x,y,1,1,i%5?WH:'#A4E4FC')}
   // logo over the top of the room
   R(0,0,W,48,K);snow(af,22,46);
   text('THE',21,2,NV,2);text('THE',19,1,WH,2);text('CHRISTMAS EVE',133,5,GD);
@@ -357,8 +371,8 @@ function drawTitle(){
   for(i=0;i<7;i++){var ch='LATESET'.charAt(i);text(ch,LX[i]+2,19,PKD,4);text(ch,LX[i],17,i===fl?PKD:PK,4)}
   hit(0,48,W,146,function(){titleCard=(titleCard+1)%CARDS.length;titleT=f;sfx('blip')});
   // caption hanging over the stage
-  if(!noCap){lines=wrap(CARDS[c],19);for(i=0;i<lines.length&&i<4;i++)ctext(lines[i],[0,77,73,68,64][Math.min(4,lines.length)]+i*9,WH);
-  for(i=0;i<CARDS.length;i++)R(110+i*7,101,4,2,i===c?GD:'#7C7C7C');}
+  if(!noCap){lines=wrap(CARDS[c],19);for(i=0;i<lines.length&&i<4;i++)ctext(lines[i],[0,64,60,55,51][Math.min(4,lines.length)]+i*9,WH);
+  for(i=0;i<CARDS.length;i++)R(110+i*7,89,4,2,i===c?GD:'#7C7C7C');}
   // menu in the text box, two by two
   for(i=0;i<4;i++){var on=i===sel,mx=(i&1)?136:24,my=(i>>1)?221:204;if(on&&((af&3)||still))text('>',mx-8,my,RD);text(titleLabel(i),mx+4,my,on?GD:LG);
     (function(i){hit((i&1)?128:6,(i>>1)?216:198,122,18,ok,function(){sel=i})})(i)}
@@ -426,10 +440,20 @@ function drawOverlay(){
     (function(i){hit(36,pm.y0+i*14-2,184,14,ok,function(){pm.sel=i})})(i)}
 }
 function page(st){var n=STORY[st.cur].length,seg=D[st.cur]/n,i=Math.min(n-1,Math.max(0,Math.floor(st.t/seg)));return {i:i,since:st.t-i*seg}}
+// who is showing off right now, read from the tune: Doc when the piano has it to itself, Amos when the bass is out front,
+// Gus through a fill or while the drums play alone, and anybody a cue line names
+function feat(st,now){var v=VIZ&&VIZ[two(st.cur+1)],o={d:false,b:false,g:false},k,j,q=function(ch,sec){var k0=Math.floor(now*20);for(var j=0;j<sec*20;j++)if(k0-j>=0&&hx(v[ch].charAt(k0-j)))return false;return true};
+  if(!v)return o;
+  var noP1=q('p1',2.5),noP2=q('p2',1.5);
+  o.d=noP1&&st.p2>0;o.b=noP1&&noP2&&st.tri>0;o.g=noP1&&noP2&&q('tri',1.5);
+  (v.cues||[]).forEach(function(c){if(c[1]!=='l'||!c[3])return;var m=c[3],fill=/TOMS|FILL|ROLLS/.test(m);
+    if(now<c[0]-(fill?1.6:.3)||now>c[0]+(fill?.6:2.2))return;
+    if(/GUS/.test(m))o.g=true;if(/AMOS/.test(m))o.b=true;if(/DOC/.test(m))o.d=true});
+  return o}
 function near(now,T,d){return now>=T&&now-T<d}
 function drawClub(st,V){
   var af=f>>1,i,x,y,j,mood=MOOD[Math.max(0,st.cur)%10],snare=st.dmc===2,kick=st.dmc===1,game=V.game,GG=V.G,now=V.now;
-  g.drawImage(bg,0,0);
+  g.drawImage(bg,0,0);gifts();
   for(x=4;x<256;x+=8){i=x>>3;y=20+Math.round(4*Math.abs(Math.sin(x*Math.PI/32)));if(((i+Math.floor(af/6))&1)===0)R(x-1,y+1,3,4,(i&2)?RD:WH);else R(x,y+1,1,2,GR)}
   var flick=(af%53===3||af%53===5)?(Math.floor(af/53)*7)%12:-1;
   text('THE',56,37,flick===11?BL:mood);'BLUE SPRUCE'.split('').forEach(function(ch,k){text(ch,86+k*11-(k>4?5:0),33,k===flick?BL:mood,2)});   // the club's name in neon
@@ -454,7 +478,11 @@ function drawClub(st,V){
   guy(172,103,SP.drum,'antlers',b4,true);R(176,105+b4,8,2,GD);
   if(hit)R(160,124,11,1,GD);else R(163,120,8,1,GD);
   if(snare)R(162,126,9,1,GD);else R(188,st.dmc?127:119,8,1,GD);
-  if(V.notes&&sa&&f%6===0)notes.push({x:152+(f%3)*5,y:112,a:0});
+  if(V.notes){var ft=feat(st,now);
+    if(sa&&f%6===0)notes.push({x:152+(f%3)*5,y:112,a:0});
+    if(ft.d&&pa&&f%8===2)notes.push({x:70+(f%3)*4,y:116,a:0});
+    if(ft.b&&ba&&f%8===5)notes.push({x:117+(f%3)*3,y:114,a:0});
+    if(ft.g&&(st.noi>0||st.dmc>0)&&f%7===3)notes.push({x:186+(f%3)*5,y:98,a:0})}
   for(i=notes.length-1;i>=0;i--){var o=notes[i];o.a++;o.y-=1;if(o.y<72){notes.splice(i,1);continue}var nx=o.x+Math.round(2*Math.sin(o.a/3));R(nx+2,o.y,1,6,WH);R(nx,o.y+4,3,2,WH);R(nx+3,o.y,2,1,GD);R(nx+4,o.y+1,1,2,GD)}
   // the room
   if(kick)nodT=3;else if(nodT>0)nodT--;var nod=nodT>0?1:0;
@@ -472,6 +500,7 @@ function drawClub(st,V){
   if(os.k>0){R(1,123,13,37,K);R(13,123,2,37,BRS)}
   if(os.k<1){var ou=ownerSprite(ox,136,f,om<35,om>=72,os.k>0);if(os.k>0)R(0,123,1,37,K);
     if(game&&os.k===0&&(om<35||near(now,GG.madT,.8)))text('!',ox+6,ou-12,WH)}
+  if(game&&near(now,GG.bandT,.8)&&((f>>3)&1))text('!',139,96,WH);
 }
 function drawPlay(st){
   var af=f>>1,j,game=mode==='game'&&G,now=st.t,lines,left;
@@ -506,10 +535,10 @@ function render(){
   if(screen==='title')drawTitle();else if(screen==='stages')drawStages();else if(screen==='credits')drawCredits();else if(screen==='more')drawMore();else if(screen==='records')drawRecords();else if(screen==='merch')drawMerch();else drawPlay(state());
   if(pm){HIT.length=0;drawOverlay()}
   vg.imageSmoothingEnabled=false;vg.globalAlpha=1;vg.globalCompositeOperation='source-over';vg.drawImage(off,0,0,vis.width,vis.height);
-  if(!(screen==='merch'&&showQR)){vg.globalCompositeOperation='lighten';vg.globalAlpha=.42;vg.drawImage(off,2,0,vis.width,vis.height);vg.globalAlpha=.22;vg.drawImage(off,-2,0,vis.width,vis.height);vg.drawImage(off,5,0,vis.width,vis.height);vg.globalAlpha=1;vg.globalCompositeOperation='source-over'}
+  if(!(screen==='merch'&&showQR)){vg.globalCompositeOperation='lighten';if(lite){vg.globalAlpha=.2;vg.drawImage(off,2,0,vis.width,vis.height)}else{vg.globalAlpha=.48;vg.drawImage(off,2,0,vis.width,vis.height);vg.globalAlpha=.26;vg.drawImage(off,-2,0,vis.width,vis.height);vg.drawImage(off,5,0,vis.width,vis.height)}vg.globalAlpha=1;vg.globalCompositeOperation='source-over'}
 }
 // logic runs at a steady 20 steps a second whatever the display's refresh rate
-var last=0,acc=0,frozen=false,drawn=-1,noCap=false;
+var last=0,acc=0,frozen=false,drawn=-1,noCap=false,lite=false,tn=[],tnF=-1;
 function step(){f++;if(pm&&pm.auto){pm.auto-=50;if(pm.auto<=0){pm.auto=0;pm.items[0][1]()}}if(screen==='play'&&cur>=0)tick(a.currentTime)}
 function loop(ts){if(frozen)return;acc+=Math.min(250,Math.max(0,ts-last));last=ts;var n=0;while(acc>=50){acc-=50;step();n++}
   if(n&&(!still||Math.floor(f/10)!==drawn)){drawn=Math.floor(f/10);render()}requestAnimationFrame(loop)}
@@ -518,8 +547,9 @@ function loop(ts){if(frozen)return;acc+=Math.min(250,Math.max(0,ts-last));last=t
 function fit(){var m=$('app'),pad=$('pad'),cs=getComputedStyle(m),vw=m.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),vh=m.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-6,inPlay=screen==='play',full=Math.min(vw,vh*W/H),w,keep;
   m.className='';pad.style.display='';var padH=pad.offsetHeight,wCol=Math.min(vw,(vh-padH-12)*W/H),wSide=Math.min(vh*W/H,vw-146),side=wSide>=wCol;
   if(inPlay){w=side?wSide:wCol;keep=true}else{w=full;keep=side&&wSide>=full-1}
-  m.className=(side?'side':'')+(keep?'':' solo')+(playing?' playing':'');pad.style.display=keep?'':'none';
-  w=Math.round(Math.max(160,Math.min(w,1040)));$('screen').style.width=w+'px';$('screen').style.height=Math.round(w*H/W)+'px'}
+  w=Math.round(Math.max(160,Math.min(w,1040)));var was=lite;lite=w<600;      // a phone-sized picture: no scan lines and barely any bleed
+  m.className=(side?'side':'')+(keep?'':' solo')+(playing?' playing':'')+(lite?' lite':'');pad.style.display=keep?'':'none';if(was!==lite)render();
+  $('screen').style.width=w+'px';$('screen').style.height=Math.round(w*H/W)+'px'}
 window.addEventListener('resize',fit);setTimeout(fit,300);
 layout();render();requestAnimationFrame(loop);
 window.__shot=function(what){frozen=true;f=64;
@@ -532,5 +562,5 @@ window.__shot=function(what){frozen=true;f=64;
   else{screen='play';cur=1;mode=what==='listen'?'listen':'game';RUN=null;newGame(false);G.date=58;G.staff=70;G.score=1240;G.msg='RUDY IS WINDING DOWN. SOUNDS LIKE THE END OF HIS SOLO.';G.msgT=-9999;G.talkT=40.2;G.heartT=40.2;cuesFor=1;OW=[{t0:39.6,t1:47,m0:true,m1:false}];CUES=[];
     state=function(){return {on:true,cur:1,t:40.5,p1:12,p2:7,tri:2,noi:8,dmc:0}};if(what==='over'){endGame('owner')}}
   layout();for(var q=0;q<30;q++){f++;render()}};
-window.__game={get G(){return G},get CUES(){return CUES},get OW(){return OW},get pm(){return pm},get screen(){return screen},get mode(){return mode},get cur(){return cur},down:down,up:up,get RUN(){return RUN},get SAVE(){return SAVE},get lvl(){return lvl},set lvl(v){lvl=v},get L(){return L},get HIT(){return HIT},a:a,ownerState:ownerState};
+window.__game={get G(){return G},get CUES(){return CUES},get OW(){return OW},get pm(){return pm},get screen(){return screen},get mode(){return mode},get cur(){return cur},down:down,up:up,get RUN(){return RUN},get SAVE(){return SAVE},get lvl(){return lvl},set lvl(v){lvl=v},get L(){return L},get HIT(){return HIT},a:a,ownerState:ownerState,off:off,get f(){return f}};
 })();

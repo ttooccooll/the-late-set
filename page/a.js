@@ -4,7 +4,7 @@ var g=off.getContext('2d',{willReadFrequently:true}),vis=document.getElementById
 var K='#000000',BR='#881400',BRH='#A81000',BRS='#503000',NV='#0000BC',BL='#0058F8',W0='#503000',W1='#AC7C00',W2='#FCA044',GR='#00A800',RD='#F83800',WH='#FCFCFC';
 var DK='#503000',MB='#AC7C00',SK='#F0D0B0',GD='#F8B800';
 var MOOD=['#F878F8','#F8B800','#3CBCFC','#6888FC','#F878F8','#FCA044','#F85898','#58D854','#F83800','#F8B800'];
-var BGPAL=[[K,BR,BRH,BRS],[K,NV,BL,BRS],[K,W0,W1,W2],[K,GR,RD,WH]];   // 4 background palettes: brick, curtain (4th colour changes per stage), wood, festive
+var BGPAL=[[K,BR,BRH,BRS],[K,NV,BL,BRS],[K,W0,W1,W2],[K,GR,BR,WH]];   // 4 background palettes: brick, curtain, wood, festive (green, white and brick red, so the wall can run behind the tree)
 var PU='#6844FC';
 var SP={sax:{a:DK,b:PU,w:WH,e:1},bass:{a:DK,b:WH,e:1},keys:{a:MB,b:GR},drum:{a:SK,b:RD},gold:{a:GD,b:WH}}; // four sprite palettes of three colours: dark brown/white/violet (bass and sax; their pupils are see-through, over the black stage), brown/green/black, light/red/black, gold/white
 function R(x,y,w,h,c){g.fillStyle=c;g.fillRect(x|0,y|0,w,h)}
@@ -19,6 +19,9 @@ function wrap(s,n){var out=[],line='';s.split(' ').forEach(function(w){if((line+
 // ---- background, drawn once and then forced onto the attribute grid ----
 function bricks(x0,y0,w,h){R(x0,y0,w,h,BR);for(var y=y0;y<y0+h;y+=8){R(x0,y,w,1,BRH);R(x0,y+7,w,1,K);for(var x=((y>>3)&1)?8:0;x<256;x+=16)if(x>=x0&&x<x0+w)R(x,y,1,8,K)}}
 function drape(x){R(x,64,16,80,NV);R(x+2,64,2,80,BL);R(x+10,64,2,80,BL);R(x+6,64,1,80,K);R(x+14,64,1,80,K);R(x,141,16,3,BL)}
+function gifts(){   // the tree's pot and the presents: sprites, in red and white
+  R(235,142,10,8,RD);R(235,142,10,2,WH);R(225,151,8,9,RD);R(228,151,2,9,WH);R(225,155,8,1,WH);R(246,153,8,7,WH);R(249,153,2,7,RD);R(246,156,8,1,RD);
+  R(226,149,3,2,WH);R(230,149,3,2,WH);R(229,150,1,1,WH);R(226,148,1,1,WH);R(232,148,1,1,WH);R(247,151,3,2,RD);R(251,151,3,2,RD);R(250,152,1,1,RD);R(247,150,1,1,RD);R(253,150,1,1,RD)}
 function backdrop(){
   var x,y,r;R(0,0,W,H,K);
   bricks(0,32,48,16);bricks(208,32,48,16);bricks(0,48,32,16);bricks(224,48,32,16);bricks(0,96,32,64);bricks(224,64,32,16);
@@ -37,7 +40,7 @@ function backdrop(){
   // upright piano seen from the side, keyboard towards the player (wood palette). The white keys are a sprite, drawn with the band.
   R(54,100,20,2,W1);R(55,102,18,42,W0);R(55,102,1,42,W1);R(72,102,1,22,W1);R(57,105,1,15,W2);R(60,105,9,1,W1);R(60,118,9,1,W1);R(60,105,1,14,W1);R(68,105,1,14,W1);
   R(55,122,18,1,W1);R(73,126,7,2,W1);R(73,128,2,3,W1);R(78,128,2,13,W0);R(78,128,1,13,W1);R(55,141,25,3,W1);R(60,127,9,1,W1);R(60,137,9,1,W1);R(60,127,1,11,W1);R(68,127,1,11,W1);R(75,142,2,1,W2);
-  R(73,115,3,1,W1);R(75,112,1,3,W1);
+  R(73,115,2,1,W1);R(74,112,1,3,W1);
   R(84,133,9,2,RD);R(88,135,2,8,WH);R(86,143,6,1,WH);
   // double bass: rounded bouts, a waist, f-holes, bridge and tailpiece
   var bx=119,hw=[3,5,6,7,7,6,5,5,5,6,7,8,9,9,9,9,8,6];
@@ -51,8 +54,8 @@ function backdrop(){
   R(160,128,10,4,RD);R(160,128,10,1,WH);R(160,131,10,1,WH);R(165,132,1,12,WH);R(162,143,7,1,WH);
   R(192,130,10,10,RD);R(192,130,10,1,WH);R(192,139,10,1,WH);R(193,140,1,4,WH);R(200,140,1,4,WH);
   disc(180,134,9,RD);
-  // tree, pot and presents
-  var tier,q,l,rr;
+  // tree: the wall runs on behind it
+  var tier,q,l,rr;bricks(224,80,32,80);
   for(r=0;r<56;r++){tier=Math.floor(r/14);q=r%14;var w=Math.min(14,2+Math.floor(q*.8)+tier*2);
     if(q===13){for(x=240-w;x<=240+w;x++)if(((x+tier)&3)<2)R(x,86+r,1,1,GR)}             // ragged skirt under each tier
     else R(240-w,86+r,2*w+1,1,GR);
@@ -61,8 +64,6 @@ function backdrop(){
   for(tier=0;tier<4;tier++){l=240-Math.min(14,6+tier*2);rr=240+Math.min(14,9+tier*2);     // a bead garland across each tier
     for(x=l+1;x<rr;x+=2)R(x,86+tier*14+5+Math.round((x-l)/(rr-l)*4),1,1,(x&2)?WH:RD)}
   R(239,141,3,2,K);
-  R(235,142,10,8,RD);R(235,142,10,2,WH);R(225,151,8,9,RD);R(228,151,2,9,WH);R(225,155,8,1,WH);R(246,153,8,7,WH);R(249,153,2,7,RD);R(246,156,8,1,RD);
-  R(226,149,3,2,WH);R(230,149,3,2,WH);R(229,150,1,1,WH);R(226,148,1,1,WH);R(232,148,1,1,WH);R(247,151,3,2,RD);R(251,151,3,2,RD);R(250,152,1,1,RD);R(247,150,1,1,RD);R(253,150,1,1,RD);
   // sign board and text box frame
   R(48,32,160,16,K);R(49,33,2,14,BL);R(205,33,2,14,BL);
   R(0,192,256,48,K);R(2,194,252,44,WH);R(4,196,248,40,K);R(2,194,2,2,K);R(252,194,2,2,K);R(2,236,2,2,K);R(252,236,2,2,K);
@@ -78,3 +79,28 @@ function nesify(ctx){   // every 16x16 block keeps one palette: three colours pl
 }
 var bg=document.createElement('canvas');bg.width=W;bg.height=H;
 backdrop();try{nesify(g)}catch(e){}bg.getContext('2d').drawImage(off,0,0);
+// ---- the street outside, for the title screen. Same rules: snow and bricks never share a block, the lit windows and the
+// door are in the wood palette, and the spruce in the yard is in the blue one. ----
+function spruceRow(r){var tier=Math.floor(r/18),q=r%18;return {q:q,w:Math.min(22,2+Math.floor(q*.9)+tier*3)}}
+function street(){
+  var x,y,r,o;R(0,0,W,H,K);
+  [[20,58],[40,72],[14,84],[222,54],[250,74],[212,82],[198,62],[236,88]].forEach(function(p){R(p[0],p[1],1,1,WH)});
+  bricks(0,96,192,80);R(190,96,2,80,K);
+  for(x=0;x<194;x++){y=3+Math.round(1.4*Math.sin(x/9)+Math.sin(x/3.7));R(x,96-y,1,y,WH)}                 // snow along the roof
+  R(16,112,160,16,K);                                                                                    // the sign board
+  [16,128].forEach(function(wx){R(wx,128,48,32,W0);R(wx+1,129,46,30,W1);R(wx+3,131,42,26,W2);            // two lit windows
+    R(wx+23,131,2,26,W0);R(wx+3,143,42,1,W0);R(wx,158,48,2,W1)});
+  R(80,128,32,48,W0);R(80,128,32,2,W1);R(80,128,1,48,W1);R(111,128,1,48,W1);                             // the door
+  R(86,133,20,12,W1);R(87,134,18,10,W2);R(95,134,2,10,W0);R(87,139,18,1,W0);
+  R(85,149,9,22,W1);R(86,150,7,20,W0);R(98,149,9,22,W1);R(99,150,7,20,W0);R(107,158,2,3,W2);
+  R(0,176,256,16,WH);                                                                                    // snow on the ground
+  for(x=6;x<256;x+=23)R(x+((x*7)%9),179+((x*5)%10),2,1,K);
+  for(r=0;r<72;r++){o=spruceRow(r);                                                                      // the blue spruce in the yard
+    if(o.q===17){for(x=224-o.w;x<=224+o.w;x++)if(((x+r)&3)<2)R(x,100+r,1,1,BL)}
+    else{R(224-o.w,100+r,2*o.w+1,1,BL);R(224+Math.floor(o.w/3),100+r,o.w-Math.floor(o.w/3)+1,1,NV)}
+    if(o.q>1&&o.q<16)for(x=224-o.w+1;x<224+o.w;x++)if((x*3+r*5)%11===0)R(x,100+r,1,1,K)}
+  R(222,172,5,4,BRS);
+  R(0,192,256,48,K);R(2,194,252,44,WH);R(4,196,248,40,K);R(2,194,2,2,K);R(252,194,2,2,K);R(2,236,2,2,K);R(252,236,2,2,K);
+}
+var bg2=document.createElement('canvas');bg2.width=W;bg2.height=H;
+street();try{nesify(g)}catch(e){}bg2.getContext('2d').drawImage(off,0,0);
