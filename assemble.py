@@ -1,0 +1,126 @@
+#!/usr/bin/env python3
+"""Build album/index.html from page/*.
+
+    python3 assemble.py                         # relative links only (local previews)
+    python3 assemble.py --site https://example.com
+                                                # also writes canonical and absolute social-card URLs,
+                                                # robots.txt and sitemap.xml for that address
+    On Vercel the address is picked up from the build environment, so no flag is needed there.
+"""
+import json, os, sys, datetime, html
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+P = os.path.join(ROOT, 'page')
+OUT = os.path.join(ROOT, 'album')
+site = os.environ.get('SITE_URL', '')
+if not site and os.environ.get('VERCEL_PROJECT_PRODUCTION_URL'):      # set by Vercel during a build
+    site = 'https://' + os.environ['VERCEL_PROJECT_PRODUCTION_URL']
+if '--site' in sys.argv:
+    site = sys.argv[sys.argv.index('--site') + 1]
+site = site.rstrip('/')
+
+TITLE = "The Late Set: 8-bit Christmas jazz game and chiptune album"
+DESC = ("Free 8-bit browser game: date night at a jazz club on Christmas Eve. Clap, woot and talk at the "
+        "right moments while a chiptune quartet plays ten carols as jazz.")
+OGTITLE = "The Late Set: date night at an 8-bit jazz club"
+OGDESC = ("Guitar Hero for the audience. Clap, woot and keep your sweetheart talking through ten Christmas "
+          "carols played as modern jazz on the NES sound chip.")
+SHOP = "https://directcurrent.space/checkout/the-late-set"
+TRACKS = [("Doors Open", "Deck the Halls", 89, "7/8, keys a major third apart"),
+          ("Jingle Steps", "Jingle Bells", 112, "fast swing over Coltrane changes"),
+          ("Ice Cavern", "O Come, O Come, Emmanuel", 151, "7/4 over a bass riff"),
+          ("Snowfield at Night", "Silent Night", 149, "a ballad that rises by quarter tones"),
+          ("Clock Tower", "Carol of the Bells", 95, "three, four and six at once"),
+          ("Desert Caravan", "We Three Kings", 114, "a jazz waltz"),
+          ("Candy Castle", "Dance of the Sugar Plum Fairy", 86, "5/8"),
+          ("Mirror World", "Joy to the World", 111, "funk, with the tune upside down in the middle"),
+          ("Last Call", "God Rest Ye Merry, Gentlemen", 97, "5/4, sax and piano trading phrases"),
+          ("Closing Time", "Auld Lang Syne", 112, "a slow start, then swing")]
+FAQ = [("Is The Late Set free?",
+        "Yes. The game is free and has no ads. The record and the tip jar are there if you want them."),
+       ("Does it work on a phone?",
+        "Yes. It runs in the browser on phones, tablets and computers. On a phone, the Clap, Woot and Talk buttons sit under the screen."),
+       ("How do I know when to clap?",
+        "Clap when a solo ends and when a tune ends. Woot after a standout lick. The text under the stage tells you what you would notice from your table, and the rest of the room claps about half a second after the right moment."),
+       ("Why does it sound like an old Nintendo?",
+        "Every note is made by an emulation of the NES sound chip, which has two pulse waves, a triangle wave, a noise channel and a 1-bit sample channel. The arrangements are written for those five voices and nothing else."),
+       ("Which carols are in it?",
+        "Deck the Halls, Jingle Bells, O Come O Come Emmanuel, Silent Night, Carol of the Bells, We Three Kings, Dance of the Sugar Plum Fairy, Joy to the World, God Rest Ye Merry Gentlemen and Auld Lang Syne."),
+       ("Can I just listen to the album?",
+        "Yes. Choose Just Listen on the title screen. It plays all ten tunes with a short story."),
+       ("How do I buy the record or leave a tip?",
+        "Both take bitcoin over the Lightning Network. In the US, Cash App can pay the record's checkout code from a dollar balance. Otherwise install a Lightning wallet such as Strike, Wallet of Satoshi, Blink or Phoenix, scan the QR code, and confirm.")]
+
+
+def url(path=''):
+    return (site + '/' + path) if site else path
+
+
+def read(name):
+    with open(os.path.join(P, name), encoding='utf-8') as f:
+        return f.read()
+
+
+js = read('game.js')
+for key, name in (('/*A*/', 'a.js'), ('/*B*/', 'b.js'), ('/*DATA*/', 'data.js')):
+    js = js.replace(key, read(name))
+js = js.replace('/*QR*/', read('qr.txt'))
+
+album_id, game_id = url('#album'), url('#game')
+graph = [
+    {"@type": "WebSite", "@id": url('#site'), "name": "The Late Set", "description": DESC, "inLanguage": "en",
+     **({"url": site + '/'} if site else {})},
+    {"@type": "VideoGame", "@id": game_id, "name": "The Late Set", "description": DESC,
+     "genre": ["Rhythm game", "Music game", "Christmas game"], "gamePlatform": ["Web browser", "Mobile web"],
+     "applicationCategory": "GameApplication", "operatingSystem": "Any", "playMode": "SinglePlayer",
+     "numberOfPlayers": {"@type": "QuantitativeValue", "value": 1}, "inLanguage": "en",
+     "isAccessibleForFree": True, "datePublished": "2026-12-03", "image": url('thumb.png'), "screenshot": url('thumb.png'),
+     "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD", "availability": "https://schema.org/InStock"},
+     "audio": {"@id": album_id}, **({"url": site + '/'} if site else {})},
+    {"@type": "MusicAlbum", "@id": album_id, "name": "The Late Set (Original Soundtrack)",
+     "description": "Ten public-domain Christmas carols rearranged as modern jazz and played on an emulation of the NES sound chip.",
+     "genre": ["Chiptune", "Jazz", "Christmas music", "Video game music"], "numTracks": len(TRACKS),
+     "albumProductionType": "https://schema.org/SoundtrackAlbum", "albumReleaseType": "https://schema.org/AlbumRelease",
+     "datePublished": "2026-12-03", "image": url('thumb.png'), "byArtist": {"@type": "MusicGroup", "name": "The Late Set"},
+     "track": [{"@type": "MusicRecording", "position": i + 1, "name": f"{a} ({b})", "duration": f"PT{d // 60}M{d % 60}S",
+                "inAlbum": {"@id": album_id},
+                "audio": {"@type": "AudioObject", "contentUrl": url(f"{i + 1:02d}.mp3"), "encodingFormat": "audio/mpeg"}}
+               for i, (a, b, d, _) in enumerate(TRACKS)],
+     "offers": {"@type": "Offer", "url": SHOP, "availability": "https://schema.org/InStock"}},
+    {"@type": "FAQPage", "@id": url('#questions'),
+     "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in FAQ]},
+]
+jsonld = json.dumps({"@context": "https://schema.org", "@graph": graph}, separators=(',', ':')).replace('</', '<\\/')
+
+tracks = '\n'.join(f'<li><b>{html.escape(a)}</b> <span>({html.escape(b)}, {d // 60}:{d % 60:02d}). {html.escape(n[0].upper() + n[1:])}.</span></li>'
+                   for a, b, d, n in TRACKS)
+faq = '\n'.join(f'<dt>{html.escape(q)}</dt>\n<dd>{html.escape(a)}</dd>' for q, a in FAQ)
+canon = f'<link rel="canonical" href="{site}/">\n<meta property="og:url" content="{site}/">\n' if site else ''
+
+page = read('shell.html')
+for key, val in (('{{TITLE}}', html.escape(TITLE)), ('{{DESC}}', html.escape(DESC, quote=True)), ('{{OGTITLE}}', html.escape(OGTITLE, quote=True)),
+                 ('{{OGDESC}}', html.escape(OGDESC, quote=True)), ('{{CANON}}', canon), ('{{IMG}}', url('thumb.png')),
+                 ('{{JSONLD}}', jsonld), ('{{TRACKS}}', tracks), ('{{FAQ}}', faq), ('/*SCRIPT*/', js)):
+    assert key in page, key
+    page = page.replace(key, val)
+assert '{{' not in page.split('<script>')[0], 'unfilled placeholder'
+
+os.makedirs(OUT, exist_ok=True)
+with open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8') as f:
+    f.write(page)
+with open(os.path.join(OUT, 'site.webmanifest'), 'w', encoding='utf-8') as f:
+    json.dump({"name": "The Late Set", "short_name": "The Late Set", "description": DESC, "start_url": ".", "display": "standalone",
+               "background_color": "#000000", "theme_color": "#000000",
+               "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+                         {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}]}, f, indent=1)
+for name in ('robots.txt', 'sitemap.xml'):
+    path = os.path.join(OUT, name)
+    if os.path.exists(path):
+        os.remove(path)
+if site:
+    with open(os.path.join(OUT, 'robots.txt'), 'w') as f:
+        f.write(f"User-agent: *\nAllow: /\n\nSitemap: {site}/sitemap.xml\n")
+    with open(os.path.join(OUT, 'sitemap.xml'), 'w') as f:
+        f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                f'  <url><loc>{site}/</loc><lastmod>{datetime.date.today().isoformat()}</lastmod></url>\n</urlset>\n')
+print('index.html', len(page), '| title', len(TITLE), 'chars | description', len(DESC), 'chars |', 'site ' + site if site else 'no site address')

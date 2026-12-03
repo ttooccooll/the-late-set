@@ -1,0 +1,8 @@
+out/
+__pycache__/
+*.pyc
+*.bak*
+shot_*.png
+t*_*.png
+.DS_Store
+.vercel

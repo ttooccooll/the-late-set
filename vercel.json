@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "python3 assemble.py || echo 'assemble.py did not run; serving the committed build'",
+  "outputDirectory": "album",
+  "headers": [
+    { "source": "/(.*)\\.mp3", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }] }
+  ]
+}

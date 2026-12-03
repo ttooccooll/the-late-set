@@ -1,0 +1,94 @@
+# The Late Set
+
+An 8-bit game for the browser. It's Christmas Eve at a jazz club: you hold Clap, Woot and Talk at the right moments to
+keep your sweetheart happy without getting thrown out by the club owner. The band plays ten Christmas carols as modern
+jazz on an emulation of the NES sound chip. The first screenful is the game; below it is a plain page with how to play,
+the track list and how the tip jar works.
+
+Everything the site needs is in `album/`. It is a static site with no server code.
+
+## Run it locally
+
+    cd album && python3 -m http.server 8000
+
+Then open http://localhost:8000. Opening `index.html` straight from disk also works, but the band animation and the
+cues need `viz.json`, which browsers only load over http.
+
+## Deploy on Vercel
+
+1. In Vercel, choose Add New, Project, and import this repository.
+2. Leave every setting as it is and press Deploy. `vercel.json` tells Vercel to serve `album/` and to run
+   `python3 assemble.py` first, which stamps the site's real address into the canonical link, the social-card tags,
+   `robots.txt` and `sitemap.xml`. If Python is missing on the build machine, the committed `album/index.html` is
+   served as it is.
+3. For a domain or subdomain of your own: Project, Settings, Domains, add it, and create the DNS record Vercel shows
+   there. Then redeploy once so the pages carry the new address.
+
+Any other static host works too. Build with the address and upload `album/`:
+
+    python3 assemble.py --site https://your.address
+
+## Things to set before release
+
+| What | Where |
+| --- | --- |
+| Shop link and embedded checkout (`directcurrent.space/checkout/the-late-set` and `/embed/the-late-set`) | `SHOP` and `EMBED` in `page/game.js`, `SHOP` in `assemble.py`, two links in `page/shell.html` |
+| Tip jar Lightning address | `TIP` in `page/game.js`; the QR code in `page/qr.txt` must be regenerated to match |
+| Page title, description, FAQ, track notes | top of `assemble.py` |
+| The text page under the game | `page/shell.html` |
+
+The shop links expect a Direct Current product named exactly "The Late Set". Until it exists they lead to a "Product not
+found" page. On the site, Buy the Record opens the Direct Current checkout in a frame over the page. If the game is
+itself shown inside another site's frame, the same button opens the checkout in a new tab.
+
+## How it is put together
+
+    page/shell.html   page markup, styles, the text page and the SEO head (placeholders are filled by assemble.py)
+    page/game.js      the game
+    page/a.js         palette, bitmap font and the background picture
+    page/b.js         the band sprites
+    page/data.js      stage names, the Just Listen story, track lengths
+    page/qr.txt       the tip jar QR code as bits
+    assemble.py       builds album/index.html (plus robots.txt and sitemap.xml when it knows the address)
+
+    chip.py           NES sound chip emulation and the arranging tools
+    tracks_a.py       tunes 1 to 5
+    tracks_b.py       tunes 6 to 10
+    build.py          renders tunes to out/NN.wav and writes album/viz.json     python3 build.py [numbers]
+    encode.py         out/NN.wav to album/NN.mp3 with tags                     python3 encode.py [numbers]
+    cues.py           works out the game's cues from the notes
+    recue.py          rewrites only the cues in album/viz.json, no audio render
+    audit.py          prints every solo and cue with its time, for checking
+
+The music tools need Python 3 with numpy and scipy, and ffmpeg.
+
+### Cues
+
+`album/viz.json` holds, for each tune, the activity of the five sound channels 20 times a second and a list of cues:
+`[seconds, kind, who, line]`. Kind `s` is the end of a solo and `e` the end of the tune; those want a clap. Kind `l` is
+a moment that wants a woot, and it carries a line of text for the game to show. `cues.py` writes each line from what
+the notes do at that instant: a key change, a drum fill, somebody coming in or dropping out, a trill, a held high note.
+A marked moment where none of that can be found in the notes is dropped, so the game never describes something the
+band did not play.
+
+### Rules, in short
+
+Holding a button moves the meters for as long as it is held. A tap is a short hold.
+
+- Talk fills the hearts. It costs notes while the club owner can hear it: a lot when the band is quiet, less when it
+  is loud, a little under applause, nothing while he is in the kitchen.
+- Clap earns notes at the end of a solo and the end of a tune. Woot earns them at a cue. Either costs notes at any
+  other time, and more when the band is quiet. While you are doing either, the hearts drain a little faster.
+- No hearts: your sweetheart goes home. No notes: the club owner shows you out.
+
+The numbers for the three nights are in `LV` in `page/game.js`.
+
+## Tests
+
+The scripts in `tests/` use Playwright against a local server on port 8765:
+
+    cd album && python3 -m http.server 8765 &
+    python3 tests/shot.py phone title game merch     # screenshots at several window sizes
+    python3 tests/bots.py                            # scripted players run all ten tunes at 4x speed
+    python3 tests/hold.py                            # holding a button on a touch screen
+    python3 tests/touch.py; python3 tests/keys.py; python3 tests/endings.py; python3 tests/page.py

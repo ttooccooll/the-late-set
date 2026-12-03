@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESC}}">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="theme-color" content="#000000">
+<meta name="application-name" content="The Late Set">
+<meta name="apple-mobile-web-app-title" content="The Late Set">
+{{CANON}}<link rel="artifact-thumbnail" href="thumb.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Late Set">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="{{OGTITLE}}">
+<meta property="og:description" content="{{OGDESC}}">
+<meta property="og:image" content="{{IMG}}">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Title screen of The Late Set: a pixel-art jazz quartet on a small stage, a Christmas tree, and a room of people at candle-lit tables.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{OGTITLE}}">
+<meta name="twitter:description" content="{{OGDESC}}">
+<meta name="twitter:image" content="{{IMG}}">
+<meta name="twitter:image:alt" content="Title screen of The Late Set: a pixel-art jazz quartet on a small stage at Christmas.">
+<script type="application/ld+json">{{JSONLD}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: the first screenful is a one-screen 8-bit game. Everything in it (title, stage select, the club, the merch table) is drawn on one 256x240 screen under the console's limits, and the menus are worked on the screen itself. Three chunky buttons appear only while a tune plays: under the screen in a tall window, beside it in a wide one. Below the game is a plain page of ordinary text: how to play, the track list, and how the tip jar works. Single dark world by choice. */
+:root{--black:#000;--white:#fcfcfc;--gray:#bcbcbc;--dim:#7c7c7c;--red:#f83800;--gold:#fca044;--green:#00a800;--cyan:#3cbcfc;
+--px:"Press Start 2P","Courier New",monospace;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--black);color:var(--white);-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;text-transform:inherit;cursor:pointer;background:#000;border:0;padding:0}
+button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+main{position:relative;height:100vh;height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(34px,calc(env(safe-area-inset-bottom) + 30px)) max(10px,env(safe-area-inset-left));overscroll-behavior:contain;font:400 11px/1.6 var(--px);text-transform:uppercase;text-shadow:0 0 3px rgba(252,252,252,.28);touch-action:manipulation}
+main.playing{touch-action:none}
+main::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:9;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.16) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 62%,rgba(0,0,0,.34) 100%)}
+main.side{flex-direction:row;gap:14px}
+main.side::before{content:"";flex:0 1 132px}
+main.solo::before{display:none}
+.screen{position:relative;flex:none;border:6px solid #1c1c1c;border-radius:18px/16px;background:#000;line-height:0;overflow:hidden;box-shadow:0 0 0 2px #383838,0 0 26px rgba(60,188,252,.14);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.screen canvas{width:100%;height:100%;display:block;filter:saturate(1.12) contrast(1.05) blur(.3px)}
+.buy{position:absolute;z-index:3;left:22%;top:38%;width:76%;height:10.5%;opacity:0;font-size:1px;line-height:1;cursor:pointer}
+.buy:focus-visible{opacity:1;color:transparent;outline:2px solid var(--gold);outline-offset:-2px}
+.tipbox{position:absolute;z-index:12;left:50%;bottom:34px;transform:translateX(-50%);width:min(90vw,320px);font:400 12px/1.4 ui-monospace,monospace;text-transform:none;padding:8px;background:#000;color:var(--white);border:2px solid var(--gold);text-align:center}
+.screen.flat::before,.screen.flat::after{display:none}
+.screen.flat canvas{filter:none;image-rendering:pixelated}
+.screen::before,.screen::after{content:"";position:absolute;inset:0;pointer-events:none}
+.screen::before{background:repeating-linear-gradient(to bottom,rgba(0,0,0,.22) 0 1px,transparent 1px 3px)}
+.screen::after{background:radial-gradient(ellipse at center,transparent 60%,rgba(0,0,0,.4) 100%),linear-gradient(135deg,rgba(255,255,255,.07),transparent 36%);box-shadow:inset 0 0 16px rgba(0,0,0,.6)}
+.down{position:absolute;z-index:10;left:0;right:0;bottom:max(4px,env(safe-area-inset-bottom));margin:0;text-align:center;font-size:9px;line-height:1.4}
+.down a{display:inline-block;color:var(--dim);text-decoration:none;padding:9px 14px}
+.down a:hover{color:var(--gold)}
+main.playing .down{visibility:hidden}
+</style>
+<main id="app">
+<div class="screen" id="screen">
+  <canvas id="scene" width="1024" height="960" role="img" aria-label="The Late Set, an 8-bit game set in a jazz club on Christmas Eve. Menus: arrow keys and Enter, or click. In the game: C claps, W woots, T talks, Escape pauses."></canvas>
+  <a id="buy" class="buy shop" href="https://directcurrent.space/checkout/the-late-set" target="_blank" rel="noopener" hidden aria-label="Buy The Late Set soundtrack on Direct Current">Buy the record</a>
+</div>
+<input id="tipbox" class="tipbox" readonly hidden aria-label="Lightning address for the tip jar">
+
+<style>
+.pad{flex:none;width:100%;max-width:560px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pad button{border:4px solid var(--white);border-radius:6px;padding:16px 2px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;box-shadow:0 0 10px rgba(252,252,252,.1)}
+.pad button:active,.pad button.on{transform:translateY(2px);background:#1c1c1c}
+.pad button.r{border-color:var(--red)}
+.pad button.g{border-color:var(--green)}
+.pad button.wide{grid-column:1/4;padding:9px 2px;border-color:var(--dim);color:var(--gray);font-size:9px}
+.pad.dim{visibility:hidden}
+main.side .pad{flex:none;width:132px;grid-template-columns:1fr;gap:10px}
+main.side .pad button{padding:20px 2px}
+main.side .pad button.wide{grid-column:auto;padding:12px 2px}
+@media (max-width:600px) and (min-height:640px){.pad{gap:10px}.pad button{padding:25px 2px;font-size:12px}.pad button.wide{padding:13px 2px;font-size:9px}}
+@media (hover:hover) and (pointer:fine){.pad button::after{content:attr(data-k);display:block;margin-top:6px;font-size:8px;color:var(--gray)}}
+</style>
+<div class="pad dim" id="pad">
+  <button id="b1">Clap</button>
+  <button id="b2" class="r">Woot</button>
+  <button id="b3" class="g">Talk</button>
+  <button id="b4" class="wide">Pause</button>
+</div>
+<p class="down"><a href="#about" id="downlink">How to play, the music, the tip jar &darr;</a></p>
+<p class="sr" id="live" aria-live="polite"></p>
+</main>
+
+<style>
+article{max-width:44rem;margin:0 auto;padding:56px max(22px,env(safe-area-inset-right)) max(72px,calc(env(safe-area-inset-bottom) + 48px)) max(22px,env(safe-area-inset-left));font:400 17px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#e4e4e4}
+article h1,article h2,article h3{font-family:var(--px);font-weight:400;line-height:1.5;text-wrap:balance}
+article h1{font-size:22px;color:#f878f8;margin:0 0 18px}
+article h2{font-size:14px;color:var(--gold);margin:52px 0 14px;scroll-margin-top:18px}
+article h3{font-size:11px;color:var(--cyan);margin:30px 0 10px}
+article p,article ul,article ol,article dl{margin:0 0 16px}
+article li{margin:0 0 8px}
+article a{color:var(--cyan)}
+article b{color:var(--white)}
+article .lede{font-size:19px;color:var(--white)}
+article .note{font-size:14px;color:var(--gray)}
+article .tracks{columns:2 16rem;column-gap:32px;padding-left:1.6em}
+article .tracks li{break-inside:avoid}
+article .tracks span{color:var(--gray)}
+article dt{color:var(--white);font-weight:600;margin-top:18px}
+article dd{margin:4px 0 0}
+.btn{display:inline-block;font:400 11px/1.4 var(--px);text-transform:uppercase;color:var(--white)!important;text-decoration:none;border:4px solid var(--gold);border-radius:6px;padding:12px 14px;margin:4px 12px 4px 0;background:#000}
+.btn:hover{background:#1c1c1c}
+.btn.plain{border-color:var(--dim)}
+</style>
+<article id="about">
+<h1>The Late Set</h1>
+<p class="lede">It's Christmas Eve, the roads are snowed shut, and the only place open is a jazz dive on Coal Street. You've got a table, a sweetheart, and a club owner who can't stand talkers.</p>
+<p>The Late Set is a free 8-bit game you play in a browser. The band plays ten Christmas carols as modern jazz, on the sound chip from an old Nintendo. You play the audience.</p>
+
+<h2 id="how-to-play">How to play</h2>
+<ul>
+<li><b>Talk</b> with your sweetheart before your sweetheart gets bored. The hearts drain while you sit there saying nothing.</li>
+<li>The <b>club owner</b> hates chatter during the music. Wait until he steps into the kitchen, then talk all you like.</li>
+<li><b>Clap</b> when a solo ends, and when the tune does.</li>
+<li><b>Woot</b> when somebody plays a hot lick.</li>
+<li>Nothing on screen tells you when. Listen to the band and watch the room.</li>
+</ul>
+<p>Run out of hearts and your sweetheart goes home. Annoy the club owner enough and he shows you the door. Get through all ten tunes and you've closed the place.</p>
+<p>In the menus, use the arrow keys and Enter, or click. In the game, C claps, W woots, T talks and Esc pauses. On a phone, the three buttons are under the screen.</p>
+<h3>Why you'd play it twice</h3>
+<p>There are three nights: First Date, Second Date and Anniversary. Each one drains the hearts faster and gives you less warning, and Anniversary gives you none. The club owner's trips to the kitchen change every time you play. There's a loyalty card with nine stamps to earn, and your score runs through the whole night.</p>
+<p><a class="btn plain" href="#app">Back to the game &uarr;</a></p>
+
+<h2 id="music">The music</h2>
+<p>Ten carols, all in the public domain, rearranged as modern jazz and played on an emulation of the NES sound chip: two pulse waves, a triangle wave, a noise channel and a few 1-bit drum samples. Deck the Halls is in 7/8. Jingle Bells runs Coltrane changes at 232 beats a minute. O Come, O Come, Emmanuel is in 7/4, and Silent Night changes key by a quarter tone. Every solo is written out note by note.</p>
+<ol class="tracks">
+{{TRACKS}}
+</ol>
+<p><a class="btn shop" href="https://directcurrent.space/checkout/the-late-set" target="_blank" rel="noopener">Buy the record</a> Ten MP3s, about 18 minutes. You pay in bitcoin over Lightning, through Direct Current.</p>
+<p class="note">Just want to hear it? Pick Just Listen on the title screen. It plays the whole album with a short story.</p>
+
+<h2 id="why-bitcoin">The tip jar, and why it takes bitcoin</h2>
+<p>The record and the tip jar both take bitcoin over the Lightning Network. The tip jar is on the Merch Table, under More on the title screen.</p>
+<ul>
+<li>The money goes from your wallet to the musician's wallet. No card company or platform holds it on the way.</li>
+<li>It arrives in a few seconds and the network fee is tiny, so a one-dollar tip is still about a dollar when it lands.</li>
+<li>It works the same from almost any country. Nobody needs the same bank or the same app.</li>
+<li>You don't have to own bitcoin first. Apps like Cash App and Strike will pay a Lightning bill out of your dollars.</li>
+</ul>
+<p>One thing to know before you send: a Lightning payment can't be reversed, so check the amount.</p>
+
+<h2 id="lightning">The easiest way to pay with Lightning</h2>
+<h3>If you already have Cash App (US)</h3>
+<ol>
+<li>Click Buy the record. A QR code comes up.</li>
+<li>In Cash App, tap the scan icon and point it at the code.</li>
+<li>Choose to pay from your dollar balance, then confirm.</li>
+</ol>
+<p>If Cash App won't read the tip jar's code, use one of the apps below. That code is a reusable Lightning address, and not every app scans those.</p>
+<h3>If you're starting from nothing</h3>
+<ol>
+<li>Install a Lightning wallet. <a href="https://strike.me" rel="noopener">Strike</a> is the simplest where it's offered, because it pays from dollars. <a href="https://www.walletofsatoshi.com" rel="noopener">Wallet of Satoshi</a> and <a href="https://www.blink.sv" rel="noopener">Blink</a> are simple bitcoin wallets. <a href="https://phoenix.acinq.co" rel="noopener">Phoenix</a> is the easy one if you want to hold your own keys.</li>
+<li>Put a few dollars in it.</li>
+<li>Tap Send or Scan and scan the QR code. Or tap Copy Address at the tip jar and paste it into the wallet's Send box.</li>
+<li>Type the amount, check it, and confirm. It lands in seconds.</li>
+</ol>
+<p class="note">This is how-to information, not financial advice. Which wallets you can get depends on your country, and that changes.</p>
+<p><a class="btn plain" href="#app">Back to the game &uarr;</a></p>
+
+<h2 id="made">How it was made</h2>
+<p>The picture is drawn in code inside the old console's limits: 256 by 240 pixels, its fixed colours, four background palettes and three-colour sprites. Each player on stage moves to one channel of the sound chip.</p>
+
+<h2 id="questions">Questions</h2>
+<dl>
+{{FAQ}}
+</dl>
+</article>
+
+<style>
+.shopbox{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.86);padding:12px}
+.shopbox[hidden]{display:none}
+.shopbox div{position:relative;width:min(400px,100%);height:min(640px,100%);background:#f6f2ea;border:4px solid var(--gold);border-radius:8px;overflow:hidden}
+.shopbox iframe{width:100%;height:100%;border:0;display:block}
+.shopbox button{position:absolute;top:6px;right:6px;z-index:2;font:400 11px/1 var(--px);color:#000;background:var(--gold);border-radius:4px;padding:9px 10px}
+</style>
+<div class="shopbox" id="shop" hidden role="dialog" aria-modal="true" aria-label="Buy The Late Set soundtrack">
+  <div><button id="shopx" aria-label="Close the shop">X</button><iframe id="shopframe" title="Direct Current checkout for The Late Set" loading="lazy"></iframe></div>
+</div>
+
+<script>
+/*SCRIPT*/
+</script>
+</body>
+</html>
