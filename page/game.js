@@ -461,7 +461,7 @@ function drawClub(st,V){
   for(i=notes.length-1;i>=0;i--){var o=notes[i];o.a++;o.y-=1;if(o.y<72){notes.splice(i,1);continue}var nx=o.x+Math.round(2*Math.sin(o.a/3));R(nx+2,o.y,1,6,WH);R(nx,o.y+4,3,2,WH);R(nx+3,o.y,2,1,GD);R(nx+4,o.y+1,1,2,GD)}
   // the room
   if(kick)nodT=3;else if(nodT>0)nodT--;var nod=nodT>0?1:0;
-  var PP=[[SP.bass,'afro'],[SP.drum,'short',GD],[SP.bass,'short'],[SP.keys,'bun'],[SP.keys,'locs'],[SP.gold,'hat']];
+  var PP=[[SP.sax,'afro'],[SP.drum,'short',GD],[SP.bass,'short'],[SP.keys,'bun'],[SP.keys,'locs'],[{a:WH,b:GD},'hat']];   // coats: violet, red, white (you), green, green, gold
   [40,128,216].forEach(function(cx,k){for(var m=0;m<2;m++){var q=PP[k*2+m],me=game&&k===1&&m===0,up=me?(near(now,GG.clapT,.3)&&((f>>1)&1)||near(now,GG.wootT,.6)):(V.cheer&&((f+k+m)&2));
     patron(cx+(m?20:-20),167,((k+m)&1)?nod:0,q[0],q[1],q[2],up)}});
   if(game){var mx=108,dx=148;
