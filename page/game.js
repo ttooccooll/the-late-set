@@ -351,7 +351,10 @@ function drawTitle(){
   c=titleCard;
   // the street outside the club. The band is at it inside: shapes move in the windows and a few notes get out over the roof
   var b1=(f&8)?1:0,b2=((f+4)&8)?1:0,x,y,o,r;
-  g.drawImage(bg2,0,0);bulbs(98,af);
+  g.drawImage(bg2,0,0);
+  [[6,72],[12,84],[42,64],[50,72],[46,82],[66,88],[86,78],[96,86],[128,70],[138,82],[132,90],[154,86],[174,76],[182,88],[240,62],[248,70],[250,94],[204,83],[249,127]].forEach(function(q,k){if((k*7+Math.floor(af/45))%6)R(q[0],q[1],2,3,GD)});   // lit windows in town
+  [[20,56],[34,64],[58,72],[76,60],[104,68],[120,56],[146,64],[166,58],[192,62],[214,62],[228,54]].forEach(function(q,k){if((k+Math.floor(af/9))%7)R(q[0],q[1],1,1,WH)});
+  bulbs(98,af);
   var fk=(af%53===3||af%53===5)?(Math.floor(af/53)*7)%12:-1;
   text('THE',24,117,fk===11?NV:CY);'BLUE SPRUCE'.split('').forEach(function(ch,k){text(ch,54+k*11-(k>4?5:0),113,k===fk?NV:CY,2)});
   [[24,139,b1],[42,137,b2],[136,142,0],[151,140,b1],[164,143,b2]].forEach(function(p){R(p[0]+1,p[1]+p[2],5,5,K);R(p[0],p[1]+5+p[2],7,3,K);R(p[0],p[1]+8,7,157-p[1]-8,K)});

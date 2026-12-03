@@ -4,7 +4,7 @@ var g=off.getContext('2d',{willReadFrequently:true}),vis=document.getElementById
 var K='#000000',BR='#881400',BRH='#A81000',BRS='#503000',NV='#0000BC',BL='#0058F8',W0='#503000',W1='#AC7C00',W2='#FCA044',GR='#00A800',RD='#F83800',WH='#FCFCFC';
 var DK='#503000',MB='#AC7C00',SK='#F0D0B0',GD='#F8B800';
 var MOOD=['#F878F8','#F8B800','#3CBCFC','#6888FC','#F878F8','#FCA044','#F85898','#58D854','#F83800','#F8B800'];
-var BGPAL=[[K,BR,BRH,BRS],[K,NV,BL,BRS],[K,W0,W1,W2],[K,GR,BR,WH]];   // 4 background palettes: brick, curtain, wood, festive (green, white and brick red, so the wall can run behind the tree)
+var BGPAL=[[K,BR,BRS,WH],[K,NV,BL,BRS],[K,W0,W1,W2],[K,GR,BR,WH]];   // 4 background palettes: brick (with white, for snow on it), curtain, wood, festive (green, white and brick red, so the wall can run behind the tree)
 var PU='#6844FC';
 var SP={sax:{a:DK,b:PU,w:WH,e:1},bass:{a:DK,b:WH,e:1},keys:{a:MB,b:GR},drum:{a:SK,b:RD},gold:{a:GD,b:WH}}; // four sprite palettes of three colours: dark brown/white/violet (bass and sax; their pupils are see-through, over the black stage), brown/green/black, light/red/black, gold/white
 function R(x,y,w,h,c){g.fillStyle=c;g.fillRect(x|0,y|0,w,h)}
@@ -17,7 +17,11 @@ function text(s,x,y,c,sc){sc=sc||1;g.fillStyle=c;for(var n=0;n<s.length;n++){var
 function wrap(s,n){var out=[],line='';s.split(' ').forEach(function(w){if((line+' '+w).trim().length>n){out.push(line);line=w}else line=(line+' '+w).trim()});if(line)out.push(line);return out}
 
 // ---- background, drawn once and then forced onto the attribute grid ----
-function bricks(x0,y0,w,h){R(x0,y0,w,h,BR);for(var y=y0;y<y0+h;y+=8){R(x0,y,w,1,BRH);R(x0,y+7,w,1,K);for(var x=((y>>3)&1)?8:0;x<256;x+=16)if(x>=x0&&x<x0+w)R(x,y,1,8,K)}}
+// The console has no red darker than this one, so the wall is darkened the way its games did it: by leaving black in it.
+// One pixel in four of every brick is black, and there is no highlight line.
+function bricks(x0,y0,w,h){var x,y;R(x0,y0,w,h,BR);
+  for(y=y0;y<y0+h;y++)if(y&1)for(x=x0+((x0+(y>>1))&1);x<x0+w;x+=2)R(x,y,1,1,K);
+  for(y=y0;y<y0+h;y+=8){R(x0,y+7,w,1,K);for(x=((y>>3)&1)?8:0;x<256;x+=16)if(x>=x0&&x<x0+w)R(x,y,1,8,K)}}
 function drape(x){R(x,64,16,80,NV);R(x+2,64,2,80,BL);R(x+10,64,2,80,BL);R(x+6,64,1,80,K);R(x+14,64,1,80,K);R(x,141,16,3,BL)}
 function gifts(){   // the tree's pot and the presents: sprites, in red and white
   R(235,142,10,8,RD);R(235,142,10,2,WH);R(225,151,8,9,RD);R(228,151,2,9,WH);R(225,155,8,1,WH);R(246,153,8,7,WH);R(249,153,2,7,RD);R(246,156,8,1,RD);
@@ -25,7 +29,7 @@ function gifts(){   // the tree's pot and the presents: sprites, in red and whit
 function backdrop(){
   var x,y,r;R(0,0,W,H,K);
   bricks(0,32,48,16);bricks(208,32,48,16);bricks(0,48,32,16);bricks(224,48,32,16);bricks(0,96,32,64);bricks(224,64,32,16);
-  R(0,122,15,38,K);R(1,123,13,37,BRS);R(3,126,9,13,K);R(4,127,7,11,BRS);R(3,143,9,15,K);R(4,144,7,13,BRS);R(11,141,2,2,BRH);
+  R(0,122,15,38,K);R(1,123,13,37,BRS);R(3,126,9,13,K);R(4,127,7,11,BRS);R(3,143,9,15,K);R(4,144,7,13,BRS);R(11,141,2,2,WH);
   for(x=0;x<256;x++)R(x,20+Math.round(4*Math.abs(Math.sin(x*Math.PI/32))),1,1,GR);            // light string
   // window: a small square one over the kitchen door, dark wooden frame against the night sky
   R(0,64,32,32,BRS);R(2,66,28,28,NV);R(4,80,6,14,K);R(12,76,8,18,K);R(22,84,8,10,K);
@@ -82,23 +86,29 @@ backdrop();try{nesify(g)}catch(e){}bg.getContext('2d').drawImage(off,0,0);
 // ---- the street outside, for the title screen. Same rules: snow and bricks never share a block, the lit windows and the
 // door are in the wood palette, and the spruce in the yard is in the blue one. ----
 function spruceRow(r){var tier=Math.floor(r/18),q=r%18;return {q:q,w:Math.min(22,2+Math.floor(q*.9)+tier*3)}}
+var SKY=[[2,16,66],[22,12,78],[38,18,58],[62,12,84],[80,22,72],[108,10,88],[124,20,64],[150,14,80],[168,20,70],[236,18,56]];   // the city behind the club: left, width, top
+function dim(x0,y0,w,h,c,half){for(var y=y0;y<y0+h;y++)for(var x=x0;x<x0+w;x++)if(half?(x+y)&1:!((y&1)&&((x+(y>>1))&1)))R(x,y,1,1,c)}   // far things are thinned out with black
 function street(){
   var x,y,r,o;R(0,0,W,H,K);
-  [[20,58],[40,72],[14,84],[222,54],[250,74],[212,82],[198,62],[236,88]].forEach(function(p){R(p[0],p[1],1,1,WH)});
+  SKY.forEach(function(b){dim(b[0],b[2],b[1],96-b[2],NV,true)});
+  dim(44,52,1,6,NV,true);dim(130,58,8,6,NV,true);dim(175,64,2,6,NV,true);
+  dim(198,76,58,100,NV,false);R(198,76,58,1,BL);R(198,76,1,100,BL);                                      // the building next door, behind the yard
+  for(y=83;y<170;y+=11)for(x=203;x<252;x+=9)R(x,y,4,6,K);
   bricks(0,96,192,80);R(190,96,2,80,K);
-  for(x=0;x<194;x++){y=3+Math.round(1.4*Math.sin(x/9)+Math.sin(x/3.7));R(x,96-y,1,y,WH)}                 // snow along the roof
-  R(16,112,160,16,K);                                                                                    // the sign board
-  [16,128].forEach(function(wx){R(wx,128,48,32,W0);R(wx+1,129,46,30,W1);R(wx+3,131,42,26,W2);            // two lit windows
-    R(wx+23,131,2,26,W0);R(wx+3,143,42,1,W0);R(wx,158,48,2,W1)});
+  for(x=0;x<192;x++){y=3+Math.round(1.4*Math.sin(x/9)+Math.sin(x/3.7));R(x,96,1,y,WH);if(x%13===5)R(x,96+y,1,2+(x%3),WH)}   // snow lying along the top of the wall, and icicles
+  R(16,112,160,16,K);for(x=18;x<174;x++)R(x,111-((x*5)%7===0?1:0),1,1+((x*5)%7===0?1:0),WH);          // the sign board, snow on its top edge
+  [16,128].forEach(function(wx){R(wx,128,48,32,W0);R(wx+1,129,46,30,W1);R(wx+3,131,42,26,W2);            // two lit windows, snow on the sills
+    R(wx+23,131,2,26,W0);R(wx+3,143,42,1,W0);R(wx,158,48,2,W1);R(wx-1,160,50,2,WH);R(wx+3,162,20,1,WH)});
   R(80,128,32,48,W0);R(80,128,32,2,W1);R(80,128,1,48,W1);R(111,128,1,48,W1);                             // the door
   R(86,133,20,12,W1);R(87,134,18,10,W2);R(95,134,2,10,W0);R(87,139,18,1,W0);
   R(85,149,9,22,W1);R(86,150,7,20,W0);R(98,149,9,22,W1);R(99,150,7,20,W0);R(107,158,2,3,W2);
+  for(x=0;x<80;x++){y=Math.round(1.5+1.5*Math.sin(x/6));R(x,176-y,1,y,WH);R(112+x,176-Math.round(1.5+1.5*Math.sin((x+20)/7)),1,3,WH)}   // drifts against the wall
   R(0,176,256,16,WH);                                                                                    // snow on the ground
   for(x=6;x<256;x+=23)R(x+((x*7)%9),179+((x*5)%10),2,1,K);
   for(r=0;r<72;r++){o=spruceRow(r);                                                                      // the blue spruce in the yard
     if(o.q===17){for(x=224-o.w;x<=224+o.w;x++)if(((x+r)&3)<2)R(x,100+r,1,1,BL)}
-    else{R(224-o.w,100+r,2*o.w+1,1,BL);R(224+Math.floor(o.w/3),100+r,o.w-Math.floor(o.w/3)+1,1,NV)}
-    if(o.q>1&&o.q<16)for(x=224-o.w+1;x<224+o.w;x++)if((x*3+r*5)%11===0)R(x,100+r,1,1,K)}
+    else R(224-o.w,100+r,2*o.w+1,1,BL);
+    if(o.q>1&&o.q<16)for(x=224-o.w+1;x<224+o.w;x++)if((x*3+r*5)%7===0)R(x,100+r,1,1,K)}
   R(222,172,5,4,BRS);
   R(0,192,256,48,K);R(2,194,252,44,WH);R(4,196,248,40,K);R(2,194,2,2,K);R(252,194,2,2,K);R(2,236,2,2,K);R(252,236,2,2,K);
 }
