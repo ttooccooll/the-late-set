@@ -69,7 +69,7 @@ js = js.replace('/*QR*/', read('qr.txt'))
 # a short stamp of the audio and cue data: the page asks for them by it, so a new take is never hidden by an old cached file
 import hashlib, glob
 _h = hashlib.sha1()
-for _f in sorted(glob.glob(os.path.join(OUT, '*.mp3'))) + [os.path.join(OUT, 'viz.json')]:
+for _f in sorted(glob.glob(os.path.join(OUT, '??.mp3'))) + [os.path.join(OUT, 'viz.json')]:      # the plain files only, so the stamp depends on nothing but their content
     _h.update(open(_f, 'rb').read())
 VER = _h.hexdigest()[:8]
 js = js.replace('/*VER*/', VER)

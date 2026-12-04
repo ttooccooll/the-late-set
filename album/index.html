@@ -311,7 +311,7 @@ try{var sv=JSON.parse(localStorage.getItem('late-set')||localStorage.getItem('si
   if(sv&&sv.best){if(Array.isArray(sv.best))SAVE.best=[sv.best[0]||{},sv.best[1]||{},sv.best[2]||{}];else SAVE.best[0]=sv.best;
     if(sv.top)SAVE.top=[sv.top[0]|0,sv.top[1]|0,sv.top[2]|0];if(sv.st)SAVE.st=sv.st;SAVE.lv=sv.lv|0}}catch(e){}
 function save(){try{localStorage.setItem('late-set',JSON.stringify(SAVE))}catch(e){}}
-var VS='a5564a02';VS=VS.length<20&&VS.charAt(0)!=='/'?'.'+VS:'';   // the audio and cue files carry the build's stamp in their names, so nothing can play an older take from a cache
+var VS='43eae132';VS=VS.length<20&&VS.charAt(0)!=='/'?'.'+VS:'';   // the audio and cue files carry the build's stamp in their names, so nothing can play an older take from a cache
 function loadViz(){vizTries++;try{fetch('viz'+(vizTries<3?VS:'')+'.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){VIZ=d}).catch(function(){if(vizTries<5)setTimeout(loadViz,1200*vizTries)})}catch(e){}}
 loadViz();
 function pick(key,arr){rot[key]=((rot[key]===undefined?-1:rot[key])+1)%arr.length;return arr[rot[key]]}
