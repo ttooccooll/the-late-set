@@ -12,8 +12,8 @@ var HEART=['.##.##.','#######','#######','.#####.','..###..','...#...'],NOTE=['.
 function icon(m,x,y,c,cols){g.fillStyle=c;for(var j=0;j<m.length;j++)for(var i=0;i<(cols===undefined?m[j].length:cols);i++)if(m[j].charAt(i)==='#')g.fillRect(x+i,y+j,1,1)}
 function meter(m,x,y,val,c){for(var j=0;j<6;j++){var w=m[0].length,n=Math.round(Math.max(0,Math.min(1,val/16.667-j))*w);icon(m,x+j*9,y,'#7C7C7C');if(n>0)icon(m,x+j*9,y,c,n)}}
 function frame(x,y,w,h){R(x,y,w,h,K);R(x+2,y+2,w-4,h-4,WH);R(x+4,y+4,w-8,h-8,K);R(x+2,y+2,2,2,K);R(x+w-4,y+2,2,2,K);R(x+2,y+h-4,2,2,K);R(x+w-4,y+h-4,2,2,K)}
-function bulbs(y0,af){for(var x=0;x<W;x++)R(x,y0+Math.round(4*Math.abs(Math.sin(x*Math.PI/32))),1,1,GR);
-  for(x=4;x<W;x+=8){var i=x>>3,y=y0+Math.round(4*Math.abs(Math.sin(x*Math.PI/32)));if(((i+Math.floor(af/6))&1)===0)R(x-1,y+1,3,4,(i&2)?RD:WH);else R(x,y+1,1,2,GR)}}
+function bulbs(y0,af,w){w=w||W;for(var x=0;x<w;x++)R(x,y0+Math.round(4*Math.abs(Math.sin(x*Math.PI/32))),1,1,GR);
+  for(x=4;x<w;x+=8){var i=x>>3,y=y0+Math.round(4*Math.abs(Math.sin(x*Math.PI/32)));if(((i+Math.floor(af/6))&1)===0)R(x-1,y+1,3,4,(i&2)?RD:WH);else R(x,y+1,1,2,GR)}}
 // an audience member seen from behind; head at (px,base), coat below
 function patron(px,base,nod,q,h,hc,up){var py=base+nod;hc=hc||K;
   R(px-8,base+11,16,14,q.b);R(px-7,base+10,14,1,q.b);
@@ -82,6 +82,7 @@ var PRE={sr:['RUDY IS WINDING DOWN. SOUNDS LIKE THE END OF HIS SOLO.','RUDY NODS
 var SAY={perfC:['RIGHT ON IT. RUDY TIPS HIS CAP AT YOUR TABLE.','FIRST HANDS IN THE ROOM. THE BAND NOTICED.','ON THE BUTTON. THE CLUB OWNER ALMOST SMILES.'],
   goodC:['YOU CLAP ALONG WITH THE ROOM.','A BEAT BEHIND THE ROOM, BUT YOU GOT THERE.'],
   perfW:['WOO! RUDY GRINS AND KEEPS PLAYING.','GOOD EARS. AMOS NODS AT YOU.','WOO! YOUR SWEETHEART IS IMPRESSED.'],
+  grace:['THE MOMENT JUST WENT BY. NO HARM DONE.'],
   goodW:['A LATE WOO, BUT AN HONEST ONE.','WOO. A FEW HEADS NOD WITH YOU.'],
   oddW:['A WOO WHERE A CLAP WOULD DO. NOBODY MINDS MUCH.'],oddC:['A POLITE CLAP MID-TUNE. A LITTLE SQUARE, BUT OK.'],
   more:['YOU KEEP CLAPPING WITH THE ROOM.'],warm:['THE ROOM IS STILL SETTLING IN. NOBODY MINDS.'],
@@ -99,9 +100,9 @@ var SAY={perfC:['RIGHT ON IT. RUDY TIPS HIS CAP AT YOUR TABLE.','FIRST HANDS IN 
   start:['NEW TUNE. YOUR SWEETHEART SMILES AT YOU.','NEXT ONE. YOUR SWEETHEART SETTLES IN.','THE LIGHTS DIP AND THE BAND STARTS UP AGAIN.']};
 var WARM=5;
 // three nights. Later ones drain faster, give shorter kitchen trips, tighter timing and fewer written hints, and pay more points.
-var LV=[{n:'FIRST DATE',drain:1.1,gain:6,away:[6.5,2.5],gap:[14,9],win:2.2,perf:.55,lead:3.8,crowd:.45,stray:6,glare:12,band:.7,miss:5,mul:1,hints:1},
-  {n:'SECOND DATE',drain:1.2,gain:6,away:[5.5,2.5],gap:[14,9],win:1.9,perf:.45,lead:2.6,crowd:.6,stray:7,glare:14,band:.9,miss:6,mul:1.5,hints:1},
-  {n:'ANNIVERSARY',drain:1.3,gain:6.5,away:[5.5,2],gap:[14,8],win:1.7,perf:.4,lead:0,crowd:.7,stray:8,glare:16,band:1.1,miss:7,mul:2,hints:0}],L=LV[0];
+var LV=[{n:'FIRST DATE',drain:1.1,gain:6,away:[6.5,2.5],gap:[14,9],win:2.2,ww:4,wp:2,perf:.55,lead:3.8,crowd:.45,stray:6,glare:12,band:.7,miss:5,mul:1,hints:1},
+  {n:'SECOND DATE',drain:1.2,gain:6,away:[5.5,2.5],gap:[14,9],win:1.9,ww:3.4,wp:1.6,perf:.45,lead:2.6,crowd:.6,stray:7,glare:14,band:.9,miss:6,mul:1.5,hints:1},
+  {n:'ANNIVERSARY',drain:1.3,gain:6.5,away:[5.5,2],gap:[14,8],win:1.7,ww:2.9,wp:1.3,perf:.4,lead:0,crowd:.7,stray:8,glare:16,band:1.1,miss:7,mul:2,hints:0}],L=LV[0];
 var STAMPS=[['first','FIRST SET','CLEAR ANY TUNE'],['ears','GOOD EARS','CATCH EVERY MOMENT IN A TUNE'],['hands','FIRST HANDS','FIVE PERFECTS IN ONE TUNE'],['talker','SMOOTH TALKER','END A TUNE WITH SIX HEARTS'],['quiet','QUIET TABLE','A TUNE WITH NO WRONG NOISE'],
   ['regular','REGULAR','CLEAR ALL TEN TUNES'],['sitting','ONE SITTING','TUNES 1 TO 10, NO CONTINUES'],['allS','STRAIGHT S','AN S ON EVERY TUNE'],['anniv','MANY RETURNS','CLEAR ALL TEN ON ANNIVERSARY']],RANK='CBAS';
 function all(l,fn){for(var i=0;i<10;i++){var b=SAVE.best[l][i];if(!b||(fn&&!fn(b)))return false}return true}
@@ -137,7 +138,7 @@ function endGame(kind){if(G.over)return;upAll();G.over=kind;if(RUN)RUN.seq=-1;a.
 // cost them at the wrong ones, and all the while your sweetheart is being ignored a little.
 function loudAt(now){var v=VIZ&&VIZ[two(cur+1)];if(!v)return .5;var k=Math.floor(now*20),x=(hx(v.p1.charAt(k))+hx(v.p2.charAt(k)))/24*.55+hx(v.noi.charAt(k))/12*.35+(hx(v.tri.charAt(k))?.1:0);return Math.max(0,Math.min(1,(x-.2)/.4))}
 function lvAt(ch,now){var v=VIZ&&VIZ[two(cur+1)];return v?hx(v[ch].charAt(Math.floor(now*20))):0}
-function cueAt(now){for(var i=0;i<CUES.length;i++){var c=CUES[i],l=c.k==='l';if(c.s!==3&&now>=c.t-(l?.2:.4)&&now<=c.t+(l?L.win+.2:L.win+1))return c}return null}
+function cueAt(now){for(var i=0;i<CUES.length;i++){var c=CUES[i],l=c.k==='l';if(c.s!==3&&now>=c.t-(l?.3:.4)&&now<=c.t+(l?L.ww:L.win+1))return c}return null}
 function isOn(k,now){return G.hold[k]||now<G.until[k]}
 function down(kind){
   if(mode!=='game'||screen!=='play'||!G||G.over||G.clear||pm||a.paused||G.hold[kind])return;
@@ -156,7 +157,7 @@ function tick(now){
     if(c.k!=='l'&&!c.h&&now>=c.t-L.lead){c.h=true;if(L.lead&&now<c.t-1)say(c.k==='e'?pick('pe',PRE.e):pick('p'+c.w,PRE['s'+(c.w==='r'?'r':'b')]),3)}
     if(c.k==='l'&&!c.h&&now>=c.t+.1){c.h=true;if(now<c.t+1){if(L.hints&&c.m)say(c.m,3);sfx('mm')}}
     if(c.k!=='l'&&!c.a&&now>=c.t+L.crowd){c.a=true;if(now<c.t+2)sfx('crowd')}
-    if(c.s===0&&now>c.t+(c.k==='l'?L.win+.2:L.win)){c.s=2;if(c.k!=='l'){staff(-L.miss);G.streak=0;say(pick('miss',SAY.miss),2)}}});
+    if(c.s===0&&now>c.t+(c.k==='l'?L.ww:L.win)){c.s=2;if(c.k!=='l'){staff(-L.miss);G.streak=0;say(pick('miss',SAY.miss),2)}}});
   G.loud+=(loudAt(now)-G.loud)*Math.min(1,dt*1.5);G.hear=G.hear?G.loud<.62:G.loud<.45;
   var c=cueAt(now),app=c&&c.k!=='l',os=ownerState(now),quiet=1-G.loud,warm=now<WARM,dD=-L.drain,dS=0,soon=!c&&CUES.some(function(q){return q.s===0&&q.k!=='l'&&q.t>now&&q.t-now<1.8});
   ['clap','woot'].forEach(function(k){
@@ -164,13 +165,14 @@ function tick(now){
     dD-=.8;                                                    // eyes on the band, not on your sweetheart
     if(k==='clap'){if(now-G.clapT>=.28){G.clapT=now;sfx('clap')}}else if(now-G.wootT>=.75){G.wootT=now;sfx('woot')}
     if(c){var right=c.k==='l'?k==='woot':(k==='clap'||c.k==='e');
-      if(c.s===0||c.s===2){var late=c.s===2,perfect=!late&&Math.abs(G.start[k]-c.t)<=L.perf;c.s=1;
+      if(c.s===0||c.s===2){var late=c.s===2,perfect=!late&&(c.k==='l'?G.start[k]-c.t<=L.wp:Math.abs(G.start[k]-c.t)<=L.perf);c.s=1;
         if(!late){staff(right?(perfect?7:4):2);G.streak++;G.hits++;if(perfect&&right)G.perf++;G.score+=Math.round((perfect?100:60)*(right?1:.5)*(1+.1*Math.min(G.streak-1,10))*L.mul);
-          ctxSay(k,'hit'+c.t,!right?(k==='woot'?SAY.oddW[0]:SAY.oddC[0]):k==='woot'?(perfect&&!lvAt('p1',now)?SAY.perfW[2]:pick(perfect?'pw':'gw',perfect?SAY.perfW:SAY.goodW)):pick(perfect?'pc':'gc',perfect?SAY.perfC:SAY.goodC));
+          ctxSay(k,'hit'+c.t,!right?(k==='woot'?SAY.oddW[0]:SAY.oddC[0]):k==='woot'?(perfect?(lvAt('p1',now)?pick('pw',SAY.perfW):SAY.perfW[2]):SAY.goodW[G.start[k]-c.t>L.ww*.8?0:1]):pick(perfect?'pc':'gc',perfect?SAY.perfC:SAY.goodC));
           if(c.k!=='l'&&!c.a){c.a=true;sfx('crowd')}}}
       else if(app)ctxSay(k,'more'+c.t,now-G.start[k]>1.2?SAY.more[0]:'');
       dS+=right?3:1.2;G.frac+=(right?20:8)*L.mul*dt}
     else if(warm)ctxSay(k,'warm',SAY.warm[0]);
+    else if(k==='woot'&&CUES.some(function(q){return q.k==='l'&&now>q.t&&now<q.t+L.ww+2&&G.start[k]<q.t+L.ww+2}))ctxSay(k,'grace',SAY.grace[0]);   // just missed it: no harm done
     else{dS-=(2.5+5.5*quiet)*(L.stray/6)*(soon?.4:1)*(os.away?.5:1);if(os.k<1)G.madT=now;
       if(ctxSay(k,soon?'soon':'stray',soon?pick('soon',SAY.soon):pick('no',SAY.no))){staff(-2*(L.stray/6)*(soon?.5:1));G.oops++;G.streak=0}}});
   if(isOn('talk',now)){dD+=L.gain;
@@ -337,7 +339,7 @@ document.addEventListener('keydown',function(e){
   render()});
 
 // ================= screens =================
-var CARDS=['DATE NIGHT AT THE BLUE SPRUCE, A JAZZ DIVE ON COAL STREET.','TALK WITH YOUR SWEETHEART BEFORE YOUR SWEETHEART GETS BORED.',"THE CLUB OWNER HATES CHATTER. TALK WHEN HE'S GONE AND THE BAND IS LOUD.","CLAP WHEN THE BAND IS KILLING IT. DON'T BE AWKWARD.",'HEAR A HOT LICK? WOOT.','NOBODY TELLS YOU WHEN. LISTEN TO THE BAND.'];
+var CARDS=['DATE NIGHT AT THE BLUE SPRUCE, A JAZZ DIVE ON COAL STREET.','TALK WITH YOUR SWEETHEART BEFORE YOUR SWEETHEART GETS BORED.',"THE CLUB OWNER HATES CHATTER. TALK WHEN HE'S GONE AND THE BAND IS LOUD.","CLAP WHEN THE BAND IS KILLING IT. DON'T BE AWKWARD.",'HEAR A HOT LICK? WOOT.','KEEP YOUR EARS ON THE BAND AND YOUR EYES ON THE KITCHEN DOOR.'];
 var CRED=[['SOUND','EVERY NOTE IS AN EMULATED NES SOUND CHIP: TWO PULSE WAVES, A TRIANGLE, A NOISE CHANNEL AND SOME 1-BIT DRUM SAMPLES. NOTHING ELSE.'],
  ['MUSIC','TEN OLD CAROLS, ALL PUBLIC DOMAIN, REHARMONISED AS MODERN JAZZ. THE CHANGES, THE ODD METERS AND EVERY SOLO ARE WRITTEN OUT NOTE BY NOTE.'],
  ['PICTURE',"DRAWN IN CODE INSIDE THE OLD CONSOLE'S LIMITS: 256 BY 240 PIXELS, ITS FIXED COLOURS, FOUR BACKGROUND PALETTES AND THREE-COLOUR SPRITES. EACH PLAYER MOVES TO ONE SOUND CHANNEL."],
@@ -354,7 +356,7 @@ function drawTitle(){
   g.drawImage(bg2,0,0);
   [[6,72],[12,84],[42,64],[50,72],[46,82],[66,88],[86,78],[96,86],[128,70],[138,82],[132,90],[154,86],[174,76],[182,88],[240,62],[248,70],[250,94],[204,83],[249,127]].forEach(function(q,k){if((k*7+Math.floor(af/45))%6)R(q[0],q[1],2,3,GD)});   // lit windows in town
   [[20,56],[34,64],[58,72],[76,60],[104,68],[120,56],[146,64],[166,58],[192,62],[214,62],[228,54]].forEach(function(q,k){if((k+Math.floor(af/9))%7)R(q[0],q[1],1,1,WH)});
-  bulbs(98,af);
+  bulbs(98,af,191);      // the string of lights stops at the corner of the building
   var fk=(af%53===3||af%53===5)?(Math.floor(af/53)*7)%12:-1;
   text('THE',24,117,fk===11?NV:CY);'BLUE SPRUCE'.split('').forEach(function(ch,k){text(ch,54+k*11-(k>4?5:0),113,k===fk?NV:CY,2)});
   [[24,139,b1],[42,137,b2],[136,142,0],[151,140,b1],[164,143,b2]].forEach(function(p){R(p[0]+1,p[1]+p[2],5,5,K);R(p[0],p[1]+5+p[2],7,3,K);R(p[0],p[1]+8,7,157-p[1]-8,K)});
@@ -443,15 +445,14 @@ function drawOverlay(){
     (function(i){hit(36,pm.y0+i*14-2,184,14,ok,function(){pm.sel=i})})(i)}
 }
 function page(st){var n=STORY[st.cur].length,seg=D[st.cur]/n,i=Math.min(n-1,Math.max(0,Math.floor(st.t/seg)));return {i:i,since:st.t-i*seg}}
-// who is showing off right now, read from the tune: Doc when the piano has it to itself, Amos when the bass is out front,
-// Gus through a fill or while the drums play alone, and anybody a cue line names
-function feat(st,now){var v=VIZ&&VIZ[two(st.cur+1)],o={d:false,b:false,g:false},k,j,q=function(ch,sec){var k0=Math.floor(now*20);for(var j=0;j<sec*20;j++)if(k0-j>=0&&hx(v[ch].charAt(k0-j)))return false;return true};
+// Who is giving off notes right now. Only at a moment worth a woo or a clap: whoever the cue line names (the whole band for a
+// key change), the soloist as his solo comes to its end, and everybody as the tune does.
+function feat(st,now){var v=VIZ&&VIZ[two(st.cur+1)],o={r:false,d:false,b:false,g:false};
   if(!v)return o;
-  var noP1=q('p1',2.5),noP2=q('p2',1.5);
-  o.d=noP1&&st.p2>0;o.b=noP1&&noP2&&st.tri>0;o.g=noP1&&noP2&&q('tri',1.5);
-  (v.cues||[]).forEach(function(c){if(c[1]!=='l'||!c[3])return;var m=c[3],fill=/TOMS|FILL|ROLLS/.test(m);
-    if(now<c[0]-(fill?1.6:.3)||now>c[0]+(fill?.6:2.2))return;
-    if(/GUS/.test(m))o.g=true;if(/AMOS/.test(m))o.b=true;if(/DOC/.test(m))o.d=true});
+  (v.cues||[]).forEach(function(c){var m=c[3]||'',k=c[1],fill=/TOMS|ROLLS/.test(m),a=k==='l'?(fill?1.6:.3):k==='e'?2.5:2,z=k==='l'?(fill?.8:2.4):1.4;
+    if(now<c[0]-a||now>c[0]+z)return;
+    var all=k==='e'||/WHOLE|LAYS OUT/.test(m);
+    if(all||/RUDY/.test(m)||(k==='s'&&c[2]==='r'))o.r=true;if(all||/DOC/.test(m)||(k==='s'&&c[2]==='d'))o.d=true;if(all||/AMOS/.test(m))o.b=true;if(all||/GUS/.test(m))o.g=true});
   return o}
 function near(now,T,d){return now>=T&&now-T<d}
 function drawClub(st,V){
@@ -482,7 +483,7 @@ function drawClub(st,V){
   if(hit)R(160,124,11,1,GD);else R(163,120,8,1,GD);
   if(snare)R(162,126,9,1,GD);else R(188,st.dmc?127:119,8,1,GD);
   if(V.notes){var ft=feat(st,now);
-    if(sa&&f%6===0)notes.push({x:152+(f%3)*5,y:112,a:0});
+    if(ft.r&&sa&&f%6===0)notes.push({x:152+(f%3)*5,y:112,a:0});
     if(ft.d&&pa&&f%8===2)notes.push({x:70+(f%3)*4,y:116,a:0});
     if(ft.b&&ba&&f%8===5)notes.push({x:117+(f%3)*3,y:114,a:0});
     if(ft.g&&(st.noi>0||st.dmc>0)&&f%7===3)notes.push({x:186+(f%3)*5,y:98,a:0})}

@@ -15,8 +15,8 @@ BOT = """
      if(G.over||g.cur===9)done=true;else key('Enter')}}continue}
   if(!G)continue;const now=g.a.currentTime;if(stage!==g.cur){stage=g.cur;held=null;talking=false}minD=Math.min(minD,G.date);minS=Math.min(minS,G.staff);
   if(held&&now>=relAt){g.up(held);held=null}
-  g.CUES.forEach((c,i)=>{const k=g.cur+'-'+i,l=c.k==='l';if(!(k in plan))plan[k]=rnd()<cfg.hit?c.t+(l?0.45+rnd()*0.8:-0.2+rnd()*1.1):null;
-    if(plan[k]!==null&&c.s===0&&!held&&now>=plan[k]&&now<c.t+g.L.win-.1){held=l?'woot':'clap';g.down(held);relAt=Math.min(now+(cfg.holdfor||1.2)*(0.6+rnd()),c.t+(l?g.L.win:g.L.win+.8))}});
+  g.CUES.forEach((c,i)=>{const k=g.cur+'-'+i,l=c.k==='l';if(!(k in plan))plan[k]=rnd()<cfg.hit?c.t+(l?0.8+rnd()*2.2:-0.2+rnd()*1.1):null;
+    if(plan[k]!==null&&c.s===0&&!held&&now>=plan[k]&&now<c.t+(l?g.L.ww:g.L.win)-.1){held=l?'woot':'clap';g.down(held);relAt=Math.min(now+(cfg.holdfor||1.2)*(0.6+rnd()),c.t+(l?g.L.ww:g.L.win+.8))}});
   let want=false;const os=g.ownerState(now);
   g.OW.forEach((o,i)=>{const k=g.cur+'w'+i+Math.round(o.t0*10);if(!(k in useWin))useWin[k]=rnd()<cfg.win;if(useWin[k]&&now>o.t0+0.6+cfg.react&&now<o.t1-0.1&&G.date<97&&!(cfg.aware&&G.hear&&G.date>cfg.aware))want=true});
   if(G.date<cfg.panic)low=true;else if(G.date>cfg.panic+18)low=false;
