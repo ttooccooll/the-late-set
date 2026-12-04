@@ -65,6 +65,12 @@ js = read('game.js')
 for key, name in (('/*A*/', 'a.js'), ('/*B*/', 'b.js'), ('/*DATA*/', 'data.js')):
     js = js.replace(key, read(name))
 js = js.replace('/*QR*/', read('qr.txt'))
+# a short stamp of the audio and cue data: the page asks for them by it, so a new take is never hidden by an old cached file
+import hashlib, glob
+_h = hashlib.sha1()
+for _f in sorted(glob.glob(os.path.join(OUT, '*.mp3'))) + [os.path.join(OUT, 'viz.json')]:
+    _h.update(open(_f, 'rb').read())
+js = js.replace('/*VER*/', _h.hexdigest()[:8])
 
 ATITLE = "How to play The Late Set, the music, and the tip jar"
 ADESC = ("How to play The Late Set, the ten-track chiptune jazz soundtrack, and how to tip or buy the record "

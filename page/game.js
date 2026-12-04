@@ -42,7 +42,8 @@ try{var sv=JSON.parse(localStorage.getItem('late-set')||localStorage.getItem('si
   if(sv&&sv.best){if(Array.isArray(sv.best))SAVE.best=[sv.best[0]||{},sv.best[1]||{},sv.best[2]||{}];else SAVE.best[0]=sv.best;
     if(sv.top)SAVE.top=[sv.top[0]|0,sv.top[1]|0,sv.top[2]|0];if(sv.st)SAVE.st=sv.st;SAVE.lv=sv.lv|0}}catch(e){}
 function save(){try{localStorage.setItem('late-set',JSON.stringify(SAVE))}catch(e){}}
-function loadViz(){vizTries++;try{fetch('viz.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){VIZ=d}).catch(function(){if(vizTries<4)setTimeout(loadViz,1500*vizTries)})}catch(e){}}
+var VQ='/*VER*/';VQ=VQ.length<20&&VQ.charAt(0)!=='/'?'?v='+VQ:'';
+function loadViz(){vizTries++;try{fetch('viz.json'+VQ).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){VIZ=d}).catch(function(){if(vizTries<4)setTimeout(loadViz,1500*vizTries)})}catch(e){}}
 loadViz();
 function pick(key,arr){rot[key]=((rot[key]===undefined?-1:rot[key])+1)%arr.length;return arr[rot[key]]}
 function live(t){$('live').textContent=t}
@@ -200,7 +201,7 @@ function grade(){var hit=CUES.filter(function(c){return c.s===1}).length,r=CUES.
 function tryPlay(){var tok=++playTok,p;try{p=a.play()}catch(e){}
   if(p&&p.catch)p.catch(function(err){if(tok!==playTok||screen!=='play'||pm||!err||err.name!=='NotAllowedError')return;
     pm={title:'READY?',tc:GR,info:['PRESS START TO','HEAR THE BAND.'],sel:0,items:[['START',function(){pm=null;tryPlay();layout()}]]};layout()})}
-function startStage(i,carry){cur=(i+10)%10;stageSel=cur+2;screen='play';pm=null;notes.length=0;lastPage='';a.src=two(cur+1)+'.mp3';if(mode==='game')newGame(carry);else G=null;tryPlay();layout();live('Stage '+(cur+1)+', '+TXT[cur][0]+'.');
+function startStage(i,carry){cur=(i+10)%10;stageSel=cur+2;screen='play';pm=null;notes.length=0;lastPage='';a.src=two(cur+1)+'.mp3'+VQ;if(mode==='game')newGame(carry);else G=null;tryPlay();layout();live('Stage '+(cur+1)+', '+TXT[cur][0]+'.');
   try{if('mediaSession' in navigator&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:TXT[cur][0].charAt(0)+TXT[cur][0].slice(1).toLowerCase()+' ('+TXT[cur][1].toLowerCase()+')',artist:'The Late Set',album:'The Late Set',artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]})}catch(e){}}
 try{if('mediaSession' in navigator){navigator.mediaSession.setActionHandler('nexttrack',function(){if(screen==='play'&&mode==='listen')startStage(cur+1)});navigator.mediaSession.setActionHandler('previoustrack',function(){if(screen==='play'&&mode==='listen')startStage(cur<=0?9:cur-1)})}}catch(e){}
 function go(to){screen=to;showQR=false;note='';if(to==='title')RUN=null;if(to==='credits'){credPage=0;credSel=2}if(to==='merch')merchSel=1;if(to==='records')recSel=0;

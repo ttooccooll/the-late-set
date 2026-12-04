@@ -181,7 +181,6 @@ def t04():
     # intro
     P.add("Bbmaj9:3 Gbmaj7#11:3 Bbmaj9:3 F9sus:3")
     arps(s, 'p2', P, 0, 12, .5, ARP, pat=(0,2,4,5,4,2), lo=58)
-    s.play('p1', 0, seq("f6:1.5 d6:1.5 bb5:3 f6:1.5 c6:1.5 g5:3"), BELL, v=.5)
     bassline(s, P, 0, 12, 3, [(0,3,'R')], TL, lo=34); t = 12
     # verse 1, B-flat
     P.add(CH); x = s.play('p1', t, seq(SN), SOFT, tr=12)
@@ -194,7 +193,7 @@ def t04():
     arps(s, 'p2', P, t, t+3, .5, ARP, pat=(0,2,4,5,4,2), lo=58); s.add('tri', t, 3, 36, TL)
     s.shift = .5
     pad(s, 'p2', P, t+3, t+6, PAD, v=1.6, bend=(-.5, 130)); s.add('tri', t+3, 3, 41, TL, bend=(-.5, 130))
-    s.play('p1', t+3, seq("g5:1 c5:1 f5:1"), BELL, v=.5, bend=(-.5, 30)); t += 6; s.mark(t+1.5, 'l'); s.mark(t+49, 'l'); s.mark(t-78+.5, 'l')
+    t += 6; s.mark(t+1.5, 'l'); s.mark(t+49, 'l'); s.mark(t-78+.5, 'l')
     # verse 2: bars 1-16 in "B half-flat", bars 17-24 another quarter tone up, in B
     P.add(CH2); BR = bars(SN); x = t
     BR[3] = "d4:2 e4:.5 f4:.5"; BR[7] = "f4:2 g4:.5 a4:.5"; BR[11] = "d4:1.5 eb4:.5 f4:1"; BR[18] = "bb4:2 c5:1"
@@ -204,19 +203,20 @@ def t04():
     lint(s, P, 'p1', t, x, tag='silent 2')
     s.shift = .5
     arps(s, 'p2', P, t, t+24, .75, ARP, pat=(0,2,4,3,5,2,4,1), lo=58, v=1.0)            # four notes across each bar of three
-    arps(s, 'p2', P, t+24, t+45, .25, ARP, pat=(0,2,4,5,7,5,4,2), lo=58, v=.85)
+    arps(s, 'p2', P, t+24, t+45, .25, ARP, pat=(0,2,4,5,7,5,4,2), lo=58, v=.7)
     bassline(s, P, t, t+45, 3, WB, TL, lo=34)
     pad(s, 'p2', P, t+45, t+48, PAD, v=1.6, rise=(.5, 50)); s.add('tri', t+45, 3, 34, TL, rise=(.5, 50))
     s.shift = 1.0
-    harm(s, 'p1', 'p2', P, t+48, t+72, HARM, v=.6)
+    harm(s, 'p1', 'p2', P, t+48, t+72, HARM, v=.5)
+    for e in s.ev['p2']:                                   # the second voice sits an octave lower, well under the tune
+        if e['inst'] is HARM and t+48 - 1e-6 <= e['t'] < t+72: e['n'] -= 12
     bassline(s, P, t+48, t+72, 3, [(0,1,'R'),(1,1,'5'),(2,1,'x')], TL, lo=34)
     drums(s, t, 24, 3, noi="x..x..x..x..", dmc=["k.....","......"]); t += 72
     # coda in B
     P.add("Ebmaj7#11:3 Bbmaj9:9")
     s.rit(t, t+12, 72, 46, 6)
     arps(s, 'p2', P, t, t+6, .5, ARP, pat=(0,2,4,5,4,2), lo=58); bassline(s, P, t, t+6, 3, [(0,3,'R')], TL, lo=34)
-    s.play('p1', t, seq("f6:1.5 d6:1.5 bb5:1 d6:1 f6:1"), BELL, v=.5)
-    fin(s, t+6, "Bbmaj9", d=6, top=N('f6'), tr=0, crash=False)
+    fin(s, t+6, "Bbmaj9", d=6, tr=0, crash=False)
     return s
 
 # 5 ---------------------------------------------------------------- Carol of the Bells, polymeter
