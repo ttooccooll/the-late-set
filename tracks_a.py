@@ -28,7 +28,7 @@ def t01():
               fill=dict(every=4, noi=["hhhsssS","hhhshSS"], dmc=["k..nttu","k..n.tu"]) if fill else None)
     # intro
     P.add("Fmaj7:7 Fmaj7:7 Eb7#11:7 C9sus:7", u=E)
-    s.play('p1', 0, seq("f5:1 a5 c6 e6 g6:3 | f5:1 a5 c6 e6 a6:3", E), BELL)
+    s.play('p1', 0, seq("f5:1 a5 c6 e6 g6:3 | f5:1 a5 c6 e6 a6:3", E), BELL, v=.7)
     echo(s, 'p1', 'p2', 0, 7, .5, ECHO)
     bassline(s, P, 0, 4*B, B, P7, TB); comp(s, 'p2', P, 2*B, 4*B, B, H, COMP)
     drums(s, 0, 4, B, noi=["h..h.h.","h..h.h.","hhhshhh","hhhsssS"], dmc=["k......","k......","k..n.k.","k..nttu"])
@@ -57,7 +57,7 @@ def t01():
     x = s.play('p1', t, seq(TAG + " | " + TAG, E), LEADB, tr=12)
     lint(s, P, 'p1', t, x, tag='deck tag'); groove(t, 4, fill=False); t = x
     fin(s, t, "Fmaj7#11", d=6, top=N('e6'))
-    s.play('p1', t+.0, seq("f5:.25 a5 c6 e6", 1), BELL)
+    s.play('p1', t+.0, seq("f5:.25 a5 c6 e6", 1), BELL, v=.7)
     return s
 
 # 2 ---------------------------------------------------------------- Jingle Bells, fast swing, Coltrane changes
@@ -143,7 +143,7 @@ def t03():
     bassline(s, P, 0, 28, 7, RB, TB)
     drums(s, 0, 2, 7, noi="h.h.h.h.h.h.h."); drums(s, 14, 2, 7, noi=NO, dmc=DM)
     arps(s, 'p2', P, 14, 28, .5, ARP, pat=AP, lo=59)
-    s.play('p1', 14, seq("b6:2 f#6:2 e6:3 b6:2 g6:2"), BELL, v=.6)
+    s.play('p1', 14, seq("b6:2 f#6:2 e6:3 b6:2 g6:2"), BELL, v=.45)
     t = 28
     # head 1
     P.add(CH); x = s.play('p1', t-1, MEL, LEAD, tr=12)
@@ -164,7 +164,7 @@ def t03():
     bassline(s, P, t, t+84, 7, RB, TB)
     drums(s, t, 12, 7, noi=NO, dmc="k..kn..kk...n."); s.add('noi', t, 1, 0, NK['c']); t += 84
     P.add("Emaj7#11:8"); fin(s, t, "Emaj7#11", d=8, top=N('g#6'))
-    s.play('p1', t, seq("e5:.5 b5 d#6 a#6"), BELL)
+    s.play('p1', t, seq("e5:.5 b5 d#6 a#6"), BELL, v=.7)
     return s
 
 # 4 ---------------------------------------------------------------- Silent Night, ballad, quarter-tone modulation
@@ -181,7 +181,7 @@ def t04():
     # intro
     P.add("Bbmaj9:3 Gbmaj7#11:3 Bbmaj9:3 F9sus:3")
     arps(s, 'p2', P, 0, 12, .5, ARP, pat=(0,2,4,5,4,2), lo=58)
-    s.play('p1', 0, seq("f6:1.5 d6:1.5 bb5:3 f6:1.5 c6:1.5 g5:3"), BELL, v=.7)
+    s.play('p1', 0, seq("f6:1.5 d6:1.5 bb5:3 f6:1.5 c6:1.5 g5:3"), BELL, v=.5)
     bassline(s, P, 0, 12, 3, [(0,3,'R')], TL, lo=34); t = 12
     # verse 1, B-flat
     P.add(CH); x = s.play('p1', t, seq(SN), SOFT, tr=12)
@@ -194,7 +194,7 @@ def t04():
     arps(s, 'p2', P, t, t+3, .5, ARP, pat=(0,2,4,5,4,2), lo=58); s.add('tri', t, 3, 36, TL)
     s.shift = .5
     pad(s, 'p2', P, t+3, t+6, PAD, v=1.6, bend=(-.5, 130)); s.add('tri', t+3, 3, 41, TL, bend=(-.5, 130))
-    s.play('p1', t+3, seq("g6:1 c6:1 f6:1"), BELL, v=.6, bend=(-.5, 30)); t += 6; s.mark(t+1.5, 'l'); s.mark(t+49, 'l'); s.mark(t-78+.5, 'l')
+    s.play('p1', t+3, seq("g5:1 c5:1 f5:1"), BELL, v=.5, bend=(-.5, 30)); t += 6; s.mark(t+1.5, 'l'); s.mark(t+49, 'l'); s.mark(t-78+.5, 'l')
     # verse 2: bars 1-16 in "B half-flat", bars 17-24 another quarter tone up, in B
     P.add(CH2); BR = bars(SN); x = t
     BR[3] = "d4:2 e4:.5 f4:.5"; BR[7] = "f4:2 g4:.5 a4:.5"; BR[11] = "d4:1.5 eb4:.5 f4:1"; BR[18] = "bb4:2 c5:1"
@@ -215,7 +215,7 @@ def t04():
     P.add("Ebmaj7#11:3 Bbmaj9:9")
     s.rit(t, t+12, 72, 46, 6)
     arps(s, 'p2', P, t, t+6, .5, ARP, pat=(0,2,4,5,4,2), lo=58); bassline(s, P, t, t+6, 3, [(0,3,'R')], TL, lo=34)
-    s.play('p1', t, seq("f6:1.5 d6:1.5 bb5:1 d6:1 f6:1"), BELL, v=.7)
+    s.play('p1', t, seq("f6:1.5 d6:1.5 bb5:1 d6:1 f6:1"), BELL, v=.5)
     fin(s, t+6, "Bbmaj9", d=6, top=N('f6'), tr=0, crash=False)
     return s
 

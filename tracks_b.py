@@ -136,7 +136,7 @@ def t08():
     s.mark(t+1.5, 'l'); s.mark(t-56+8, 'l'); s.add('noi', t, 1, 0, NK['c']); funk(t, 10); t = x
     P.add("Cmaj7:1.5 Fmaj7:1.5 G9sus:1 Cmaj7:1 G13:1 C69:2", tr=4)
     x = s.play('p1', t, seq(" | ".join(bars(JW)[8:])), LEADB, tr=16); funk(t, 2); t = x
-    fin(s, t, "E69", d=6, top=N('e6')); s.play('p1', t, seq("e5:.25 g#5 b5 c#6"), BELL)
+    fin(s, t, "E69", d=6, top=N('e6')); s.play('p1', t, seq("e5:.25 g#5 b5 c#6"), BELL, v=.7)
     return s
 
 # 9 ---------------------------------------------------------------- God Rest Ye Merry Gentlemen, 5/4 boss fight
@@ -183,7 +183,7 @@ def t09():
     x = s.play('p1', t, seq(" | ".join((A1, A2, Bm, C))), LEADB, tr=15); s.add('noi', t, 1, 0, NK['c'])
     harm(s, 'p1', 'p2', P, t, t+40, HARM, v=.7, fixed=-5); rhy(t, 8, p2=None)
     rhy(t+40, 4); harm(s, 'p1', 'p2', P, t+60, x, HARM, v=.7, fixed=-5); rhy(t+60, 7, p2=None); t = x
-    fin(s, t, "GmM7", d=5, top=N('d6')); s.play('p1', t, seq("g5:.25 bb5 d6 e6"), BELL)
+    fin(s, t, "GmM7", d=5, top=N('d6')); s.play('p1', t, seq("g5:.25 bb5 d6 e6"), BELL, v=.7)
     return s
 
 # 10 --------------------------------------------------------------- Auld Lang Syne, credits
@@ -229,8 +229,8 @@ def t10():
     chorus(t, 'out'); harm(s, 'p1', 'p2', P, t, t+64, HARM, v=.65); groove(t, 16, cmp=False); s.add('noi', t, 1, 0, NK['c']); t += 64
     # coda
     P.add("Bbmaj7:4 Dbmaj7:4 F69:8"); s.rit(t, t+8, 152, 96, 6)
-    s.play('p1', t, seq("a5:1 d6:1 f6:2 ab5:1 c6:1 f6:2"), BELL)
+    s.play('p1', t, seq("a5:1 d6:1 f6:2 ab5:1 c6:1 f6:2"), BELL, v=.7)
     pad(s, 'p2', P, t, t+8, PAD, v=1.6); bassline(s, P, t, t+8, 4, [(0,4,'R')], TL)
     fin(s, t+8, "F69", d=7, top=N('f6'))
-    s.play('p1', t+8, seq("f5:.25 g5 a5 c6 d6 f6 g6 a6"), BELL)
+    s.play('p1', t+8, seq("f5:.25 g5 a5 c6 d6 f6 g6 a6"), BELL, v=.7)
     return s

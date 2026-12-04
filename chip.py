@@ -95,6 +95,11 @@ def _pitch(e, I, i, L):
         semis, fr = e['rise']; p += semis * np.clip((i - (L - fr)) / fr, 0, 1)
     return 440.0 * 2 ** ((p - 69) / 12)
 
+def _tame(n):
+    """A pulse wave above A5 sounds much louder than its level says, because that is where the ear is sharpest.
+    Ease it off from there, to about 60% by A6, so a high bell or a top note sits in the mix instead of on top of it."""
+    return 1.0 if not isinstance(n, (int, float)) or n <= 81 else max(.6, 1 - (n - 81) / 30.0)
+
 def _pulse_frames(evs, NF):
     per = np.full(NF, 2047, np.int32); vol = np.zeros(NF, np.int32); duty = np.full(NF, 2, np.int32)
     evs = sorted(evs, key=lambda e: e['f0'])
@@ -108,7 +113,7 @@ def _pulse_frames(evs, NF):
         venv = np.array(I.vol, float)[np.minimum(i, len(I.vol) - 1)]
         if rel: venv[on:] = venv[on-1] * np.array(I.rel[:rel])
         sl = slice(f0, f0 + L)
-        vol[sl] = np.clip(np.round(venv * e['v']), 0, 15)
+        vol[sl] = np.clip(np.round(venv * e['v'] * _tame(e['n'])), 0, 15)
         dd = np.array(I.duty)[np.minimum(i, len(I.duty) - 1)]
         if I.pwm:
             st_, pr_, sq_ = I.pwm; dd = np.where(i >= st_, np.array(sq_)[((i - st_) // pr_) % len(sq_)], dd)
@@ -451,7 +456,7 @@ def fin(s, t, sym, d=6, top=None, tr=0, crash=True):
     c = chord(sym, tr); n = voice(c, None, 55, 76)
     s.add('p2', t, d, n[0], FIN, 1, arp=[x - n[0] for x in n], arpspd=2)
     s.add('tri', t, d, 33 + ((c.bass - 33) % 12), TL)
-    if top: s.add('p1', t, d, top, FIN, 1.2)
+    if top: s.add('p1', t, d, top, FIN, 1.0)
     if crash: s.add('noi', t, 1, 0, NK['c']); s.add('dmc', t, 1, 'k')
     return t + d
 
