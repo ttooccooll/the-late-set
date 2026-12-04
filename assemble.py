@@ -158,8 +158,8 @@ if site:
     TAIL = 'The Late Set is basically Guitar Hero for audience members.'
     NIGHTS = {'heard': 'I just heard The Late Set from start to finish.'}
     for n in range(1, 11):
-        NIGHTS['owner-%d' % n] = 'The club owner threw me out of the Blue Spruce during tune %d.' % n
-        NIGHTS['date-%d' % n] = 'My sweetheart walked out on me at the Blue Spruce during tune %d.' % n
+        NIGHTS['owner-%d' % n] = 'The club owner threw me out of the Blue Spruce during tune %d. It is cold out here.' % n
+        NIGHTS['date-%d' % n] = 'My sweetheart walked out on me at the Blue Spruce during tune %d. I watched the band all night. My sweetheart watched the door.' % n
     for slug, lv in (('first-date', 'first date'), ('second-date', 'second date'), ('anniversary', 'anniversary')):
         NIGHTS['clear-' + slug] = 'I closed the Blue Spruce. All ten tunes on a %s night.' % lv
     os.makedirs(os.path.join(OUT, 'night'), exist_ok=True)

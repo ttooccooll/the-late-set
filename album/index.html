@@ -411,6 +411,12 @@ function room(now){
   var os=ownerState(now),out=OW.filter(function(o){return now>=o.ta&&now<o.tb})[0],talk=!!out&&os.away&&!busy&&!RM.hear&&now>WARM;
   if(talk){if(!RM.talkOn)sfx('heart');if(now-RM.talkT>=.45){RM.talkT=now;sfx('talk')}if(now-RM.heartT>=1.1)RM.heartT=now}
   RM.talkOn=talk}
+// Whose moment a woot line is about: the players it names, in the order it names them, or the whole band.
+function hotWho(m){var o=[];[['RUDY','r'],['DOC','d'],['AMOS','b'],['GUS','g']].forEach(function(p){var i=m.indexOf(p[0]);if(i>=0&&!(p[1]==='g'&&/GUS LAYS OUT/.test(m)))o.push([i,p[1]])});
+  o.sort(function(x,y){return x[0]-y[0]});return /WHOLE BAND|THE BAND/.test(m)||!o.length?'rdbg':o.map(function(x){return x[1]}).join('')}
+function hotLine(w){var n={r:'RUDY',d:'DOC',b:'AMOS',g:'GUS'}[w.charAt(0)];
+  return w.length>2?pick('hotb',['THE WHOLE BAND HEARD YOU TALK THROUGH THAT. FOUR COLD LOOKS.','YOU TALKED OVER THE BEST PART. THE BAND NOTICED.'])
+    :pick('hot',[n+' WAS IN THE MIDDLE OF SOMETHING GOOD. HE HEARD YOU TALK THROUGH IT.','YOU TALKED OVER '+n+" JUST AS HE GOT TO THE GOOD PART. HE NOTICED.",n+' LOOKS STRAIGHT AT YOUR TABLE. THAT WAS HIS MOMENT.'])}
 function staff(d){G.staff=Math.max(0,Math.min(100,G.staff+d));G.sT=performance.now();G.sD=d}
 function love(d){G.date=Math.max(0,Math.min(100,G.date+d));G.dT=performance.now();G.dD=d}
 // p is the priority: 3 a hint or the result of something you did, 2 a miss, 1 the owner, 0 colour. A fresh line is not replaced by a less important one; that one waits.
@@ -465,12 +471,15 @@ function tick(now){
     else if(k==='woot'&&CUES.some(function(q){return q.k==='l'&&now>q.t&&now<q.t+L.ww+2&&G.start[k]<q.t+L.ww+2}))ctxSay(k,'grace',SAY.grace[0]);   // just missed it: no harm done
     else{dS-=(2.5+5.5*quiet)*(L.stray/6)*(soon?.4:1)*(os.away?.5:1);if(os.k<1)G.madT=now;
       if(ctxSay(k,soon?'soon':'stray',soon?pick('soon',SAY.soon):pick('no',SAY.no))){staff(-2*(L.stray/6)*(soon?.5:1));G.oops++;G.streak=0}}});
+  var hot=CUES.filter(function(q){return q.k==='l'&&q.m&&now>=q.t-.2&&now<=q.t+2.4})[0];
   if(isOn('talk',now)){dD+=L.gain;
     if(now-G.talkT>=.45){G.talkT=now;sfx('talk')}if(now-G.heartT>=1.1)G.heartT=now;
     if(warm)ctxSay('talk','warm',SAY.warm[0]);
     else if(app&&now>=c.t+.3){if(!os.away)dS-=1.5;ctxSay('talk','cover',SAY.cover[0])}
+    else if(hot){var hw=hotWho(hot.m);dS-=1.8*L.band+(os.away?0:(2+8*quiet)*(L.glare/12));G.bandT=now;G.bandW=hw;if(!os.away)G.madT=now;   // somebody on the stand is doing something worth a woot, and you are talking through it
+      if(G.ctx.talk!=='hot'){G.ctx.talk='hot';if(G.hotFor!==hot.t){G.hotFor=hot.t;say(hotLine(hw),4);staff(-2.2*L.band);G.oops++;G.streak=0;sfx('shh')}}}
     else if(os.away&&!G.hear){if(G.ctx.talk!=='away'){G.ctx.talk='away';if(G.sweetFor!==G.start.talk){G.sweetFor=G.start.talk;say(pick('banter',SAY.banter),3);sfx('heart')}}}
-    else if(os.away){dS-=(.4+2.4*quiet)*L.band;G.bandT=now;       // the owner is gone, but the band is playing soft and can hear your table
+    else if(os.away){dS-=(.4+2.4*quiet)*L.band;G.bandT=now;G.bandW='r';       // the owner is gone, but the band is playing soft and can hear your table
       if(G.ctx.talk!=='band'){G.ctx.talk='band';if(G.bandFor!==G.start.talk){G.bandFor=G.start.talk;say(pick('band',SAY.band),3);staff(-1.5*L.band);G.oops++;G.streak=0;sfx('shh')}}}
     else{dS-=(2+8*quiet)*(L.glare/12);G.madT=now;
       if(ctxSay('talk','glare',G.loud>.7?SAY.loud[0]:pick('glare',SAY.glare))){staff(-2*(L.glare/12));G.oops++;G.streak=0;sfx('shh')}}}
@@ -585,8 +594,8 @@ function shareNote(kind){var text=nightNote(kind),u=nightUrl(kind),top=true;try{
   location.href='about.html#share'}
 function nightNote(kind){var lv=LV[lvl].n.toLowerCase(),t=banked(-1);
   return kind==='clear'?'I closed the Blue Spruce. All ten tunes on a '+lv+' night, '+t+' points. The Late Set is basically Guitar Hero for audience members.'
-    :kind==='owner'?'The club owner threw me out of the Blue Spruce during tune '+(cur+1)+'. The Late Set is basically Guitar Hero for audience members.'
-    :kind==='date'?'My sweetheart walked out on me at the Blue Spruce during tune '+(cur+1)+'. The Late Set is basically Guitar Hero for audience members.'
+    :kind==='owner'?'The club owner threw me out of the Blue Spruce during tune '+(cur+1)+'. It is cold out here.'
+    :kind==='date'?'My sweetheart walked out on me at the Blue Spruce during tune '+(cur+1)+'. I watched the band all night. My sweetheart watched the door.'
     :'I just heard The Late Set from start to finish, ten Christmas carols played as jazz on an old Nintendo sound chip.'}
 function about(id){if(screen==='play'&&mode==='game')pauseMenu();location.href='about.html'+(id?'#'+id:'')}
 // Buy the record: the Direct Current checkout opens here, in a frame. If this page is itself inside someone else's frame,
@@ -811,7 +820,7 @@ function drawClub(st,V){
   if(os.k>0){R(1,123,13,37,K);R(13,123,2,37,BRS)}
   if(os.k<1){var ou=ownerSprite(ox,136,f,om<35,om>=72,os.k>0);if(os.k>0)R(0,123,1,37,K);
     if(game&&os.k===0&&(om<35||near(now,GG.madT,.8)))text('!',ox+6,ou-12,WH)}
-  if(game&&near(now,GG.bandT,.8)&&((f>>3)&1))text('!',139,96,WH);
+  if(game&&near(now,GG.bandT,.8)&&((f>>3)&1))(GG.bandW||'r').split('').forEach(function(w){var q={r:[139,96],d:[85,92],b:[97,96],g:[176,76]}[w];text('!',q[0],q[1],WH)});
 }
 function drawPlay(st){
   var af=f>>1,j,game=mode==='game'&&G,rm=!game&&mode==='listen'&&RM,now=st.t,lines,left;
