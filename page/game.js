@@ -130,7 +130,7 @@ function say(m,p){if(!G)return;p=p||0;var n=performance.now();
   G.msg=m;G.msgT=n;G.msgP=p;G.pend=null;live(m)}
 function endGame(kind){if(G.over)return;upAll();G.over=kind;if(RUN)RUN.seq=-1;a.pause();sfx('over');
   pm={title:kind==='owner'?'THROWN OUT!':'SWEETHEART WENT HOME',tc:RD,info:wrap(kind==='owner'?'THE CLUB OWNER HOLDS THE DOOR FOR YOU. IT IS COLD OUT HERE.':'YOU WATCHED THE BAND ALL NIGHT. YOUR SWEETHEART WATCHED THE DOOR.',22),sel:0,
-    items:[['CONTINUE',function(){startStage(cur)}],['STAGE SELECT',function(){leave('stages')}],['TITLE',function(){leave('title')}]]};
+    items:[['CONTINUE',function(){startStage(cur)}],['STAGE SELECT',function(){leave('stages')}],['SHARE THE SHAME',function(){shareNote(nightNote(kind==='owner'?'owner':'date'))}],['TITLE',function(){leave('title')}]]};
   pm.info.push('TONIGHT '+banked(-1));live(pm.title+'. Continue is selected. Your score for the night is kept.');layout()}
 // ---- the rules. Everything is a rate: hold a button and the meters move, faster or slower with what the band is doing. ----
 // A tap is a short hold. Talking fills the hearts and costs notes while the club owner can hear it: a lot in a quiet passage,
@@ -227,9 +227,9 @@ a.addEventListener('ended',function(){
     got.slice(0,3).forEach(function(id){STAMPS.forEach(function(s){if(s[0]===id)info.push('STAMP: '+s[1])})});
     if(opened)info.push(LV[opened].n+' IS OPEN');if(last)info.push('YOUR SWEETHEART WANTS','TO COME BACK NEXT YEAR.');
     pm={title:last?'YOU CLOSED THE PLACE':'STAGE CLEAR',tc:GR,info:info,sel:0,auto:last?0:9000,
-      items:last?[['TITLE',function(){leave('title')}],['MERCH TABLE',function(){leave('merch')}]]:[['NEXT TUNE',function(){startStage(was+1,true)}],['STAGE SELECT',function(){stageSel=was+3;leave('stages')}]]};
+      items:last?[['TITLE',function(){leave('title')}],['SHARE YOUR NIGHT',function(){shareNote(nightNote('clear'))}],['MERCH TABLE',function(){leave('merch')}]]:[['NEXT TUNE',function(){startStage(was+1,true)}],['STAGE SELECT',function(){stageSel=was+3;leave('stages')}]]};
     live(pm.title+'. Grade '+gr+'. Tonight '+tot+' points.'+(got.length?' New stamp.':''));layout();return}
-  if(cur<9)startStage(cur+1);else{pm={title:'THE END',tc:GR,info:['THANK YOU FOR','LISTENING.'],sel:0,items:[['TITLE',function(){leave('title')}],['MERCH TABLE',function(){leave('merch')}]]};layout()}});
+  if(cur<9)startStage(cur+1);else{pm={title:'THE END',tc:GR,info:['THANK YOU FOR','LISTENING.'],sel:0,items:[['TITLE',function(){leave('title')}],['TELL A FRIEND',function(){shareNote(nightNote('heard'))}],['MERCH TABLE',function(){leave('merch')}]]};layout()}});
 a.addEventListener('error',function(){if(screen==='play'&&!pm){pm={title:'NO SOUND',tc:RD,info:['THIS TUNE COULD','NOT BE LOADED.'],sel:0,items:[['TRY AGAIN',function(){startStage(cur)}],['TITLE',function(){leave('title')}]]};layout()}});
 a.addEventListener('play',function(){if(endTok===playTok&&screen==='play'){a.pause();return}layout()});   // a lock-screen play button must not replay a tune that has ended
 try{if('mediaSession' in navigator){navigator.mediaSession.setActionHandler('play',function(){if(screen!=='play')return;if(pm){if(endTok===playTok||pm.title==='PAUSED'||pm.title==='READY?')pm.items[0][1]()}else tryPlay();render()});
@@ -282,6 +282,18 @@ function ok(){
   render()}
 function back(){if(pm){if(pm.back){sfx('blip');pm.back()}}else if(screen==='merch'&&showQR){showQR=false;layout()}else if(screen==='stages'||screen==='more'){sfx('blip');go('title')}else if(screen==='credits'||screen==='records'||screen==='merch'){sfx('blip');go('more')}render()}
 // The manual is a separate page, so this one never scrolls.
+// Share from the end of a game: the phone's own share sheet when there is one, otherwise the note is carried to the
+// manual's share box, which has a button for every site.
+function siteUrl(){var c=document.querySelector('link[rel=canonical]');return c&&c.href?c.href:location.origin+location.pathname.replace(/index\.html$/,'')}
+function shareNote(text){var u=siteUrl(),top=true;try{top=window.top===window.self}catch(e){top=false}
+  try{sessionStorage.setItem('late-set-share',text)}catch(e){}
+  if(top&&navigator.share){try{navigator.share({title:'The Late Set',text:text,url:u}).catch(function(){});return}catch(e){}}
+  location.href='about.html#share'}
+function nightNote(kind){var lv=LV[lvl].n.toLowerCase(),t=banked(-1);
+  return kind==='clear'?'I closed the Blue Spruce: all ten tunes on a '+lv+' night, '+t+' points. The Late Set is basically Guitar Hero for audience members.'
+    :kind==='owner'?'The club owner threw me out of the Blue Spruce during tune '+(cur+1)+'. The Late Set is basically Guitar Hero for audience members.'
+    :kind==='date'?'My sweetheart walked out on me at the Blue Spruce during tune '+(cur+1)+'. The Late Set is basically Guitar Hero for audience members.'
+    :'I just heard The Late Set from start to finish: ten Christmas carols played as jazz on an old Nintendo sound chip.'}
 function about(id){if(screen==='play'&&mode==='game')pauseMenu();location.href='about.html'+(id?'#'+id:'')}
 // Buy the record: the Direct Current checkout opens here, in a frame. If this page is itself inside someone else's frame,
 // other sites cannot be framed, so there the link opens the same checkout in a new tab.

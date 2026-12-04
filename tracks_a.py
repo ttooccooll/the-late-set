@@ -181,17 +181,18 @@ def t04():
     WB = [(0,2,'R'),(2,1,'x')]
     # intro
     P.add("Bbmaj9:3 Gbmaj7#11:3 Bbmaj9:3 F9sus:3")
-    arps(s, 'p2', P, 0, 12, .5, ARP, pat=(0,2,4,5,4,2), lo=58)
+    RO = (0,1,2,3,2,1)          # up through the chord and back down inside one octave: the figure can never reach the octave of its low note
+    arps(s, 'p2', P, 0, 12, .5, ARP, pat=RO, lo=58, v=.9, span=11)
     bassline(s, P, 0, 12, 3, [(0,3,'R')], TL, lo=34); t = 12
     # verse 1, B-flat
     P.add(CH); x = s.play('p1', t, seq(SN), SOFT, tr=12)
     lint(s, P, 'p1', t, x, tag='silent')
-    arps(s, 'p2', P, t, t+72, .5, ARP, pat=(0,2,4,5,4,2), lo=58)
+    arps(s, 'p2', P, t, t+72, .5, ARP, pat=RO, lo=58, v=.9, span=11)
     bassline(s, P, t, t+72, 3, WB, TL, lo=34)
     drums(s, t+24, 16, 3, noi="..x.x."); t += 72
     # interlude: everything drifts up a quarter tone
     P.add("Cm11:3 F9sus:3")
-    arps(s, 'p2', P, t, t+3, .5, ARP, pat=(0,2,4,5,4,2), lo=58); s.add('tri', t, 3, 36, TL)
+    arps(s, 'p2', P, t, t+3, .5, ARP, pat=RO, lo=58, v=.9, span=11); s.add('tri', t, 3, 36, TL)
     s.shift = .5
     pad(s, 'p2', P, t+3, t+6, PAD, v=1.6, bend=(-.5, 130)); s.add('tri', t+3, 3, 41, TL, bend=(-.5, 130))
     t += 6; s.mark(t+1.5, 'l'); s.mark(t+49, 'l'); s.mark(t-78+.5, 'l')
@@ -203,8 +204,8 @@ def t04():
         x = s.play('p1', x, seq(b), LEAD, tr=12, v=.9, **(dict(rise=(.5, 50)) if i == 15 else {}))
     lint(s, P, 'p1', t, x, tag='silent 2')
     s.shift = .5
-    arps(s, 'p2', P, t, t+24, .75, ARP, pat=(0,2,4,3,5,2,4,1), lo=58, v=1.0)            # four notes across each bar of three
-    arps(s, 'p2', P, t+24, t+45, .25, ARP, pat=(0,2,4,5,7,5,4,2), lo=58, v=.7)
+    arps(s, 'p2', P, t, t+24, .5, ARP, pat=RO, lo=58, v=.9, span=11)
+    arps(s, 'p2', P, t+24, t+45, .5, ARP, pat=(0,2,3,1,3,2), lo=58, v=.9, span=11)
     bassline(s, P, t, t+45, 3, WB, TL, lo=34)
     pad(s, 'p2', P, t+45, t+48, PAD, v=1.6, rise=(.5, 50)); s.add('tri', t+45, 3, 34, TL, rise=(.5, 50))
     s.shift = 1.0
@@ -216,7 +217,7 @@ def t04():
     # coda in B
     P.add("Ebmaj7#11:3 Bbmaj9:9")
     s.rit(t, t+12, 72, 46, 6)
-    arps(s, 'p2', P, t, t+6, .5, ARP, pat=(0,2,4,5,4,2), lo=58); bassline(s, P, t, t+6, 3, [(0,3,'R')], TL, lo=34)
+    arps(s, 'p2', P, t, t+6, .5, ARP, pat=RO, lo=58, v=.9, span=11); bassline(s, P, t, t+6, 3, [(0,3,'R')], TL, lo=34)
     fin(s, t+6, "Bbmaj9", d=6, tr=0, crash=False)
     return s
 

@@ -195,7 +195,7 @@ def t10():
     # part 1: ballad
     P.add("C9sus:1 Fmaj9:4 Dm9:2 G13:2 Dm7:2 F13:2 Bbmaj9:2 E7alt:2 Am7:2 D7b9:2 Gm9:2 C13:2 Bbmaj7:2 C9sus:2 F69:4")
     x = s.play('p1', 0, seq("c4:1 " + b1 + " d5:1 " + b2), SOFT, tr=12); lint(s, P, 'p1', 0, x, tag='auld ballad')
-    arps(s, 'p2', P, 1, 33, .5, ARP, pat=(0,2,4,5,4,2,3,1), lo=57)
+    arps(s, 'p2', P, 1, 33, .5, ARP, pat=(0,2,3,4,3,2,3,1), lo=57)
     bassline(s, P, 1, 33, 4, [(0,2,'R'),(2,2,'x')], TL)
     s.rit(29, 33, 76, 58, 4); s.tempo(33, 152); t = 33
     s.add('p1', 32, 1, N('c5'), LEADB); s.mark(34, 'l'); s.mark(33+32, 'l')

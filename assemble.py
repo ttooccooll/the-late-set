@@ -17,6 +17,7 @@ if not site and os.environ.get('VERCEL_PROJECT_PRODUCTION_URL'):      # set by V
     site = 'https://' + os.environ['VERCEL_PROJECT_PRODUCTION_URL']
 if '--site' in sys.argv:
     site = sys.argv[sys.argv.index('--site') + 1]
+if not site: site = 'https://www.thelateset.xyz'      # the site's own address, when nothing says otherwise
 site = site.rstrip('/')
 
 TITLE = "The Late Set: 8-bit Christmas jazz game and chiptune album"
@@ -105,6 +106,15 @@ agraph = [
 ]
 dump = lambda g: json.dumps({"@context": "https://schema.org", "@graph": g}, separators=(',', ':')).replace('</', '<\\/')
 
+# the story, as readable text: the game holds it in capitals, a page at a time
+import re as _re
+def _sentence(t):
+    t = _re.sub(r'(^|[.!?]\s+)([a-z])', lambda m: m.group(1) + m.group(2).upper(), t.lower())
+    for w in ('Doc', 'Rudy', 'Amos', 'Gus', 'Christmas Eve', 'Christmas', 'Coal Street', 'Blue Spruce'):
+        t = _re.sub(r'\b' + w + r'\b', w, t, flags=_re.I)
+    return t
+_story = json.loads(_re.search(r'var STORY=(\[.*?\]);', read('data.js'), _re.S).group(1))
+story = '\n'.join(f'<h3>{i + 1}. {html.escape(TRACKS[i][0])}</h3>\n<p>{html.escape(" ".join(_sentence(l) for l in pages))}</p>' for i, pages in enumerate(_story))
 tracks = '\n'.join(f'<li><b>{html.escape(a)}</b> <span>({html.escape(b)}, {d // 60}:{d % 60:02d}). {html.escape(n[0].upper() + n[1:])}.</span></li>'
                    for a, b, d, n in TRACKS)
 tracks_plain = '\n'.join(f'<li>{html.escape(a)} ({html.escape(b)}), {d // 60}:{d % 60:02d}</li>' for a, b, d, n in TRACKS)
@@ -126,7 +136,7 @@ page = fill('shell.html', (('{{TITLE}}', html.escape(TITLE)), ('{{DESC}}', html.
                            ('{{OGDESC}}', html.escape(OGDESC, quote=True)), ('{{CANON}}', canon), ('{{IMG}}', url('thumb.png')),
                            ('{{JSONLD}}', dump(graph)), ('{{TRACKS_PLAIN}}', tracks_plain), ('/*SCRIPT*/', js)))
 about = fill('about.html', (('{{ATITLE}}', html.escape(ATITLE, quote=True)), ('{{ADESC}}', html.escape(ADESC, quote=True)), ('{{ACANON}}', acanon),
-                            ('{{IMG}}', url('thumb.png')), ('{{AJSONLD}}', dump(agraph)), ('{{TRACKS}}', tracks), ('{{FAQ}}', faq)))
+                            ('{{IMG}}', url('thumb.png')), ('{{AJSONLD}}', dump(agraph)), ('{{TRACKS}}', tracks), ('{{FAQ}}', faq), ('{{STORY}}', story)))
 
 os.makedirs(OUT, exist_ok=True)
 with open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8') as f:
@@ -146,7 +156,9 @@ if site:
     with open(os.path.join(OUT, 'robots.txt'), 'w') as f:
         f.write(f"User-agent: *\nAllow: /\n\nSitemap: {site}/sitemap.xml\n")
     with open(os.path.join(OUT, 'sitemap.xml'), 'w') as f:
-        f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-                f'  <url><loc>{site}/</loc><lastmod>{datetime.date.today().isoformat()}</lastmod></url>\n'
+        f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n'
+                '        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'
+                f'  <url><loc>{site}/</loc><lastmod>{datetime.date.today().isoformat()}</lastmod>'
+                f'<image:image><image:loc>{site}/thumb.png</image:loc></image:image><image:image><image:loc>{site}/cover.png</image:loc></image:image></url>\n'
                 f'  <url><loc>{site}/about.html</loc><lastmod>{datetime.date.today().isoformat()}</lastmod></url>\n</urlset>\n')
 print('index.html', len(page), '| about.html', len(about), '| title', len(TITLE), 'chars | description', len(DESC), 'chars |', 'site ' + site if site else 'no site address')

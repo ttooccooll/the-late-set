@@ -113,6 +113,11 @@ main dd{margin:2px 0 0}
 <p class="note">Just want to hear it? Pick Just Listen on the title screen. It plays the whole album with a short story.</p>
 </section>
 <section class="box">
+<h2 id="story">The story</h2>
+<p>Just Listen tells this a page at a time while the tunes play. Here it is in one piece.</p>
+{{STORY}}
+</section>
+<section class="box">
 <h2 id="why-bitcoin">The tip jar, and why it takes bitcoin</h2>
 <p>The record and the tip jar both take bitcoin over the Lightning Network. The tip jar is on the Merch Table, under More on the title screen.</p>
 <ul>
@@ -198,7 +203,8 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!box.hidden
 (function(){var $=function(i){return document.getElementById(i)},E=encodeURIComponent,ta=$('sharetext'),note=$('sharenote');
 var url=location.origin+location.pathname.replace(/about\.html$/,''),best=0;
 try{var sv=JSON.parse(localStorage.getItem('late-set'));if(sv&&sv.top)best=Math.max(sv.top[0]|0,sv.top[1]|0,sv.top[2]|0)}catch(e){}
-ta.value='The Late Set: an 8-bit Christmas jazz club game. Clap, woot and keep your sweetheart talking while the band plays carols as chiptune jazz.'+(best?' My best night at the Blue Spruce: '+best+' points.':'');
+var carried='';try{carried=sessionStorage.getItem('late-set-share')||'';sessionStorage.removeItem('late-set-share')}catch(e){}
+ta.value=carried||'The Late Set: an 8-bit Christmas jazz club game. Clap, woot and keep your sweetheart talking while the band plays carols as chiptune jazz.'+(best?' My best night at the Blue Spruce: '+best+' points.':'');
 function links(){var t=ta.value.trim(),both=E(t+' '+url);
   $('s-x').href='https://twitter.com/intent/tweet?text='+E(t)+'&url='+E(url);
   $('s-bsky').href='https://bsky.app/intent/compose?text='+both;
