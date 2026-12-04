@@ -68,10 +68,11 @@ The music tools need Python 3 with numpy and scipy, and ffmpeg.
 `album/viz.json` holds, for each tune, the activity of the five sound channels 20 times a second and a list of cues:
 `[seconds, kind, who, line]`. Kind `s` is the end of a solo and `e` the end of the tune; those want a clap. Kind `l` is
 a moment that wants a woot, and it carries a line of text for the game to show. `cues.py` works every word of that
-line out from the notes and the chord chart. A held note is named with its place in the chord under it ("the third of
-E 7"), and called high only when it is. A drum fill is counted and its drums named. A key change says which keys. A
-cross-rhythm gives its ratio ("four against three"). Trading, a figure moved through the changes, parallel harmony
-and a bass line walking down by half steps are found the same way. A marked moment where nothing of the kind can be
+line out from the notes and the chord chart: a held note and its place in the chord, the drums in a fill, the keys of a
+key change, the ratio of a cross-rhythm, trading, a figure moved through the changes, parallel harmony, a bass line
+walking down by half steps. That exact sentence is what gets checked. The game shows a plainer one made from it,
+without note, chord or key names ("Rudy holds a high note for two beats", "four against three"), and "high" is said
+only when the note is high. A marked moment where nothing of the kind can be
 found in the notes is dropped, so the game never describes something the band did not play.
 
 ### Rules, in short

@@ -532,6 +532,29 @@ def lick_line(s, who, det):
     return '%s %s %s, %s.' % (name, scoop or 'SITS ON', what, where)
 
 
+def _whole_det(s, who, det):
+    e = next((x for x in s.ev['p1' if who == 'r' else 'p2'] if x.get('lk') and len(det) > 2 and abs(x['t'] - det[2]) < 1e-6), None)
+    return e is not None and _whole(e)
+
+
+def lick_plain(s, who, det):
+    """The same marked note as lick_line, said without the names: what he does with it, and whether it is high, low, or
+    the very top of his solo. Each of those is measured, not assumed."""
+    name = 'RUDY' if who == 'r' else 'DOC'; ch = 'p1' if who == 'r' else 'p2'; kind = det[0]
+    e = next((x for x in s.ev[ch] if x.get('lk') and len(det) > 2 and abs(x['t'] - det[2]) < 1e-6), None)
+    if e is None: return None
+    ps = sorted(x['n'] for x in _solo(s, ch, e['lk'][0])); hi = _high(s, ch, e)
+    top = e['n'] == ps[-1] and ps.count(ps[-1]) == 1 and len(ps) >= 8
+    low = e['n'] <= ps[int(len(ps) * .16)] and e['n'] <= 67
+    what = 'THE HIGHEST NOTE OF HIS SOLO' if top else 'A HIGH NOTE' if hi else 'A LOW NOTE' if low else None
+    beats = e['d']; b = ' FOR %s BEATS' % num(int(round(beats))) if beats >= 2 and abs(beats - round(beats)) < .01 else ''
+    if kind == 't': return '%s PLAYS A TRILL%s.' % (name, ' ON ' + what if what else '')
+    if kind == '%': return '%s LETS %s FALL OFF.' % (name, what or 'A NOTE')
+    if '/' in e['lk'][2]: return '%s SCOOPS UP INTO %s%s.' % (name, what or 'A LONG NOTE', ' AND HOLDS IT' + b if b else '')
+    if b: return '%s HOLDS %s%s.' % (name, what or 'ONE NOTE', b)
+    return '%s LEANS ON %s.' % (name, what or 'ONE LONG NOTE')
+
+
 def fancy(s):
     """Things worth a woot that are found by reading the notes: a figure moved through the changes, an opening idea that
     comes back, one note kept while the chords change, a fast run, an enclosure, a cross-rhythm. Each entry is
@@ -713,6 +736,77 @@ ONCE = ('MAJOR THIRDS', 'THE SAME', 'BY HALF STEPS', 'AGAINST', 'HEMIOLA', 'STRA
 cls = lambda line, d=2: 0 if re.search(r'PLAYS \d-\d', line) else next((v for v, ws in CLS if any(w in line for w in ws)), d)
 
 
+def plain(line):
+    """The line as the game shows it. The sentences above are exact (which note, which chord, which key) so they can be
+    checked against the notes; the player only needs to hear what the cool thing is, so the names come out here. Nothing
+    is added: 'high' stays only where the exact line said high, a count stays the same count."""
+    m = re.match(r"(RUDY|DOC) (SITS ON|HOLDS|SCOOPS UP INTO) (AN? |A HIGH )[A-G](?: SHARP| FLAT)?(?: FOR (\w+) BEATS)?, THE ", line)
+    if m:
+        n, verb, hi, beats = m.group(1), m.group(2), m.group(3) == 'A HIGH ', m.group(4)
+        if verb == 'SCOOPS UP INTO': return '%s SCOOPS UP INTO %s%s.' % (n, 'A HIGH NOTE' if hi else 'A LONG NOTE', ' AND HOLDS IT FOR %s BEATS' % beats if beats else '')
+        if beats: return '%s HOLDS %s FOR %s BEATS.' % (n, 'A HIGH NOTE' if hi else 'ONE NOTE', beats)
+        return '%s LEANS ON %s.' % (n, 'A HIGH NOTE' if hi else 'ONE LONG NOTE')
+    m = re.match(r"(RUDY|DOC) PLAYS A (?:HALF|WHOLE)-STEP TRILL ON (A HIGH |AN? )", line)
+    if m: return '%s PLAYS A TRILL%s.' % (m.group(1), ' ON A HIGH NOTE' if m.group(2) == 'A HIGH ' else '')
+    m = re.match(r"(RUDY|DOC) LETS (AN? |A HIGH )[A-G](?: SHARP| FLAT)? FALL OFF", line)
+    if m: return '%s LETS %s FALL OFF.' % (m.group(1), 'A HIGH NOTE' if m.group(2) == 'A HIGH ' else 'A NOTE')
+    m = re.match(r"(GUS FILLS AND THE BAND|THE WHOLE BAND) CHANGES KEY(.*)$", line)
+    if m:
+        rest = m.group(2); mm = re.match(r", FROM (.+) (MAJOR|MINOR) TO (.+) (MAJOR|MINOR)\.$", rest)
+        if mm and mm.group(1) == mm.group(3) and mm.group(2) != mm.group(4): return '%s TURNS THE TUNE FROM %s TO %s.' % (m.group(1), mm.group(2), mm.group(4))
+        return '%s CHANGES KEY.' % m.group(1)
+    if line.startswith('THE BAND CHANGES KEY AGAIN'): return 'THE BAND CHANGES KEY AGAIN.'
+    m = re.match(r"KEY CHANGE NUMBER (\w+) IN A ROW", line)
+    if m: return 'KEY CHANGE NUMBER %s IN A ROW.' % m.group(1)
+    if line.startswith('ONE MORE KEY CHANGE'): return 'ONE MORE KEY CHANGE AND THE BAND IS BACK IN THE KEY IT STARTED IN.'
+    if 'BY MAJOR THIRDS' in line: return 'THE BAND PASSES THROUGH THREE KEYS IN A ROW.' + (' COLTRANE CHANGES.' if 'COLTRANE' in line else '')
+    m = re.match(r"THE SAME .* CHORD (CLIMBS|DROPS) IN [A-Z ]+\. (.*)\.$", line)
+    if m: return 'THE WHOLE BAND PLAYS THE SAME CHORD SHAPE %s TIMES, %s EACH TIME.' % (num(len(m.group(2).split(', '))), 'HIGHER' if m.group(1) == 'CLIMBS' else 'LOWER')
+    m = re.match(r"(.+) PLAYS? A TRITONE SUB", line)
+    if m: return '%s A SURPRISE CHORD AND %s DOWN A HALF STEP OUT OF IT.' % (m.group(1) + (' SLIP IN' if ' AND ' in m.group(1) else ' SLIPS IN'), 'SLIDE' if ' AND ' in m.group(1) else 'SLIDES')
+    m = re.match(r"(RUDY|DOC) PLAYS (\d(?:-\d)+) ON (.*?)(?:\. SAME SHAPE.*)?\.?$", line)
+    if m:
+        k = re.match(r"(\w+) CHORDS IN A ROW", m.group(3)); cnt = k.group(1) if k else num(len(re.split(r", | AND ", m.group(3))))
+        return '%s PLAYS THE SAME %s-NOTE SHAPE ON %s CHORDS IN A ROW.' % (m.group(1), num(len(m.group(2).split('-'))), cnt)
+    m = re.match(r"(RUDY|DOC) BRINGS BACK THE PHRASE THAT OPENED HIS SOLO, (.*)\.$", line)
+    if m: return '%s BRINGS BACK THE PHRASE THAT OPENED HIS SOLO%s.' % (m.group(1), ', NOTE FOR NOTE' if m.group(2) == 'NOTE FOR NOTE' else ', HIGHER THIS TIME' if m.group(2).endswith('HIGHER') else ', LOWER THIS TIME' if m.group(2).endswith('LOWER') else '')
+    m = re.match(r"(RUDY|DOC) REPEATS ONE NOTE", line)
+    if m: return '%s REPEATS ONE NOTE WHILE THE CHORDS CHANGE UNDER IT.' % m.group(1)
+    m = re.match(r"(RUDY|DOC) KEEPS RETURNING TO ONE NOTE, (A HIGH )?", line)
+    if m: return '%s KEEPS RETURNING TO ONE %sNOTE WHILE THE NOTES BETWEEN WALK DOWN.' % (m.group(1), 'HIGH ' if m.group(2) else '')
+    m = re.match(r"(RUDY|DOC) RUNS .* STRAIGHT UP IN THIRDS", line)
+    if m: return '%s RUNS STRAIGHT UP THE CHORD, NOTE BY NOTE.' % m.group(1)
+    m = re.match(r"(RUDY|DOC) RIPS OFF (\w+) \w+(?: NOTES)? IN A ROW(?:, (UP|DOWN) )?", line)
+    if m: return '%s RIPS OFF %s FAST NOTES IN A ROW%s.' % (m.group(1), m.group(2), ', STRAIGHT ' + m.group(3) if m.group(3) else '')
+    m = re.match(r"(RUDY|DOC) CIRCLES .*\. HALF STEP (ABOVE|BELOW), HALF STEP", line)
+    if m: return '%s CIRCLES A NOTE, %s, BEFORE LANDING ON IT.' % (m.group(1), 'ABOVE THEN BELOW' if m.group(2) == 'ABOVE' else 'BELOW THEN ABOVE')
+    m = re.match(r"(RUDY|DOC) BENDS THE HARMONY WITH A BLUE NOTE", line)
+    if m: return '%s SLIPS IN A BLUE NOTE.' % m.group(1)
+    m = re.match(r"RUDY REACHES HIS HIGHEST NOTE SO FAR, .*?,( AND HOLDS IT.*)$", line)
+    if m: return 'RUDY REACHES HIS HIGHEST NOTE SO FAR' + m.group(1)
+    m = re.match(r"(RUDY|DOC) RUNS (UP|DOWN) .*?(\w+) (?:SIXTEENTHS|TRIPLETS|FAST NOTES|NOTES) WITHOUT A TURN\.$", line)
+    if m: return '%s RUNS %s %s FAST NOTES WITHOUT A TURN.' % (m.group(1), m.group(2), m.group(3))
+    m = re.match(r"(AMOS|GUS|DOC) (?:PLAYS|RIDES IN|COMPS IN) STEADY .* STRAIGHT ACROSS THE .* BAR LINES\.$", line)
+    if m: return {'AMOS': 'AMOS KEEPS', 'GUS': "GUS'S RIDE CYMBAL KEEPS", 'DOC': "DOC'S CHORDS KEEP"}[m.group(1)] + ' A STEADY PULSE THAT CUTS RIGHT ACROSS THE BAR LINES.'
+    if line.startswith('GUS') and 'FILL' in line:
+        return re.sub(r" IN (?:EIGHTHS|SIXTEENTHS|TRIPLETS),", ",", line).replace(', EIGHTHS THEN SIXTEENTHS,', ', SPEEDING UP,')
+    m = re.match(r"DOC DOUBLES RUDY NOTE FOR NOTE .* (BELOW|ABOVE)\. PARALLEL", line)
+    if m: return 'DOC SHADOWS RUDY NOTE FOR NOTE, THE SAME DISTANCE %s HIM ALL THE WAY.' % m.group(1)
+    m = re.match(r"DOC HARMONIZES RUDY NOTE FOR NOTE, (.*) (UNDER|ABOVE) THE TUNE\.$", line)
+    if m: return 'DOC HARMONIZES RUDY NOTE FOR NOTE, %s%s THE TUNE.' % ('IN ' + m.group(1) + ' ' if m.group(1) in ('THIRDS', 'SIXTHS', 'THIRDS AND SIXTHS') else '', m.group(2))
+    if line.startswith('DOC ECHOES EVERY NOTE RUDY PLAYS'): return 'DOC ECHOES EVERY NOTE RUDY PLAYS, JUST BEHIND HIM.'
+    m = re.match(r"RUDY LEAPS (UP|DOWN) (.*?)(?: TO (A HIGH|A LOW|AN?) [A-G](?: SHARP| FLAT)?)? AND STAYS", line)
+    if m:
+        up = m.group(1) == 'UP'; octave = m.group(2) == 'AN OCTAVE'; to = m.group(3)
+        if octave: return 'RUDY %s A WHOLE OCTAVE AND STAYS %s THERE.' % ('LEAPS UP' if up else 'DROPS', m.group(1))
+        if up: return 'RUDY LEAPS UP%s AND STAYS UP THERE.' % (' TO A HIGH NOTE' if to == 'A HIGH' else '')
+        return 'RUDY DROPS%s AND STAYS DOWN THERE.' % (' TO A LOW NOTE' if to == 'A LOW' else ' DOWN')
+    if line.startswith('AMOS COMES IN ON ONE LONG LOW'): return 'AMOS COMES IN ON ONE LONG LOW NOTE.'
+    if line.startswith('AMOS COMES IN AND STAYS ON ONE NOTE'): return 'AMOS COMES IN AND STAYS ON ONE NOTE.'
+    if line.startswith('AMOS WALKS THE BASS DOWN BY HALF STEPS'): return 'AMOS WALKS THE BASS DOWN BY HALF STEPS, A NEW CHORD ON EVERY STEP.'
+    return line
+
+
 def scan(s):
     """Every beat of the tune, looked at strictly: the real events, for filling long gaps between marked cues."""
     end = max(e['t'] + e['d'] for ch in ('p1', 'p2', 'tri') for e in s.ev[ch]); found = []; b = 4.0
@@ -728,7 +822,7 @@ def scan(s):
     return found
 
 
-def export(s, log=None, dbg=None):
+def export(s, log=None, dbg=None, exact=False):
     """The cue list for one tune. Claps (the end of a solo, the end of the tune) are fixed. Woots are chosen from everything
     that can be said truthfully about the notes: the best things first, never two within a few seconds, nothing repeated
     close by."""
@@ -743,7 +837,7 @@ def export(s, log=None, dbg=None):
             if log is not None: log.append(round(sec(b), 2))
             continue
         if at: b = at[-1]
-        cand.append(dict(t=sec(b), who=who if det else 'b', line=line, c=cls(line), marked=True))
+        cand.append(dict(t=sec(b), who=who if det else 'b', line=line, c=cls(line), marked=True, plain=lick_plain(s, who, det) if det and _whole_det(s, who, det) else None))
     for b, who, line, r in fancy(s): cand.append(dict(t=sec(b), who=who, line=line, c=cls(line), marked=False))
     for b, line in scan(s): cand.append(dict(t=sec(b), who='b', line=line, c=cls(line), marked=False))
     if dbg is not None: dbg.extend(sorted(cand, key=lambda c: c['t']))
@@ -762,5 +856,12 @@ def export(s, log=None, dbg=None):
         if c['c'] == 4 and not c['marked']:                    # the small things only where nothing else is going on
             if any(abs(t - o[0]) < 7 for o in keep): continue
         if len(_wrap(line)) > 3 or any(ch not in "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ.,:-/+!?'>< " for ch in line): continue
-        keep.append((t, 'l', c['who'], line)); said.append((t, line))
-    return [[round(q[0], 2), q[1], q[2], q[3]] if q[3] else [round(q[0], 2), q[1], q[2]] for q in sorted(keep)]
+        keep.append((t, 'l', c['who'], line, c.get('plain'))); said.append((t, line))
+    say = lambda q: q[3] if exact else (q[4] if len(q) > 4 and q[4] else plain(q[3]))
+    out = [[round(q[0], 2), q[1], q[2], say(q)] if q[3] else [round(q[0], 2), q[1], q[2]] for q in sorted(keep, key=lambda q: q[0])]
+    last = None                                          # two key changes close together: the second one says so
+    for c in out:
+        if len(c) > 3 and c[3] == 'THE WHOLE BAND CHANGES KEY.':
+            if last is not None and c[0] - last < 15: c[3] = 'THE BAND CHANGES KEY AGAIN.'
+            last = c[0]
+    return out
