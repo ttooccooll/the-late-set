@@ -822,6 +822,9 @@ def scan(s):
     return found
 
 
+GAPS = (4.6, 9.0, 11.0)      # least seconds between two woots: for the best things, for good ones, for the small ones
+
+
 def export(s, log=None, dbg=None, exact=False):
     """The cue list for one tune. Claps (the end of a solo, the end of the tune) are fixed. Woots are chosen from everything
     that can be said truthfully about the notes: the best things first, never two within a few seconds, nothing repeated
@@ -847,7 +850,7 @@ def export(s, log=None, dbg=None, exact=False):
     last = max(q[0] for q in keep) if keep else 0; said = []
     for c in sorted(cand, key=lambda c: (c['c'] - (1 if c['marked'] else 0), not c['marked'], c['t'])):
         t = c['t']; line = c['line']
-        gap = 3.4 if c['marked'] or c['c'] <= 1 else 5.0 if c['c'] <= 2 else 6.5
+        gap = GAPS[0] if c['marked'] or c['c'] <= 1 else GAPS[1] if c['c'] <= 2 else GAPS[2]
         if any(abs(t - o[0]) < (gap if o[1] == 'l' else 3.4) for o in keep): continue
         if not c['marked'] and (t < 5.5 or t > last - 6): continue
         if any(w in line for w in ONCE) and any(next(w for w in ONCE if w in line) in o for _, o in said): continue

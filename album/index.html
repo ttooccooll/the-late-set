@@ -314,7 +314,7 @@ try{var sv=JSON.parse(localStorage.getItem('late-set')||localStorage.getItem('si
   if(sv&&sv.best){if(Array.isArray(sv.best))SAVE.best=[sv.best[0]||{},sv.best[1]||{},sv.best[2]||{}];else SAVE.best[0]=sv.best;
     if(sv.top)SAVE.top=[sv.top[0]|0,sv.top[1]|0,sv.top[2]|0];if(sv.st)SAVE.st=sv.st;SAVE.lv=sv.lv|0}}catch(e){}
 function save(){try{localStorage.setItem('late-set',JSON.stringify(SAVE))}catch(e){}}
-var VS='7eba3486';VS=VS.length<20&&VS.charAt(0)!=='/'?'.'+VS:'';   // the audio and cue files carry the build's stamp in their names, so nothing can play an older take from a cache
+var VS='3e313628';VS=VS.length<20&&VS.charAt(0)!=='/'?'.'+VS:'';   // the audio and cue files carry the build's stamp in their names, so nothing can play an older take from a cache
 function loadViz(){vizTries++;try{fetch('viz'+(vizTries<3?VS:'')+'.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){VIZ=d}).catch(function(){if(vizTries<5)setTimeout(loadViz,1200*vizTries)})}catch(e){}}
 loadViz();
 function pick(key,arr){rot[key]=((rot[key]===undefined?-1:rot[key])+1)%arr.length;return arr[rot[key]]}
@@ -373,9 +373,9 @@ var SAY={perfC:['RIGHT ON IT. RUDY TIPS HIS CAP AT YOUR TABLE.','FIRST HANDS IN 
   start:['NEW TUNE. YOUR SWEETHEART SMILES AT YOU.','NEXT ONE. YOUR SWEETHEART SETTLES IN.','THE LIGHTS DIP AND THE BAND STARTS UP AGAIN.']};
 var WARM=5;
 // three nights. Later ones drain faster, give shorter kitchen trips, tighter timing and fewer written hints, and pay more points.
-var LV=[{n:'FIRST DATE',drain:1.1,gain:6,away:[6.5,2.5],gap:[14,9],win:2.2,ww:4,wp:2,perf:.55,lead:3.8,crowd:.45,stray:6,glare:12,band:.7,miss:5,mul:1,hints:1},
-  {n:'SECOND DATE',drain:1.2,gain:6,away:[5.5,2.5],gap:[14,9],win:1.9,ww:3.4,wp:1.6,perf:.45,lead:2.6,crowd:.6,stray:7,glare:14,band:.9,miss:6,mul:1.5,hints:1},
-  {n:'ANNIVERSARY',drain:1.3,gain:6.5,away:[5.5,2],gap:[14,8],win:1.7,ww:2.9,wp:1.3,perf:.4,lead:0,crowd:.7,stray:8,glare:16,band:1.1,miss:7,mul:2,hints:0}],L=LV[0];
+var LV=[{n:'FIRST DATE',drain:1.1,gain:6,away:[6.5,2.5],gap:[14,9],win:2.9,ww:4,wp:2,perf:.55,lead:3.8,crowd:.45,stray:6,glare:12,band:.7,miss:5,mul:1,hints:1},
+  {n:'SECOND DATE',drain:1.2,gain:6,away:[5.5,2.5],gap:[14,9],win:2.5,ww:3.4,wp:1.6,perf:.45,lead:2.6,crowd:.6,stray:7,glare:14,band:.9,miss:6,mul:1.5,hints:1},
+  {n:'ANNIVERSARY',drain:1.3,gain:6.5,away:[5.5,2],gap:[14,8],win:2.2,ww:2.9,wp:1.3,perf:.4,lead:0,crowd:.7,stray:8,glare:16,band:1.1,miss:7,mul:2,hints:0}],L=LV[0];
 var STAMPS=[['first','FIRST SET','CLEAR ANY TUNE'],['ears','GOOD EARS','CATCH EVERY MOMENT IN A TUNE'],['hands','FIRST HANDS','FIVE PERFECTS IN ONE TUNE'],['talker','SMOOTH TALKER','END A TUNE WITH SIX HEARTS'],['quiet','QUIET TABLE','A TUNE WITH NO WRONG NOISE'],
   ['regular','REGULAR','CLEAR ALL TEN TUNES'],['sitting','ONE SITTING','TUNES 1 TO 10, NO CONTINUES'],['allS','STRAIGHT S','AN S ON EVERY TUNE'],['anniv','MANY RETURNS','CLEAR ALL TEN ON ANNIVERSARY']],RANK='CBAS';
 function all(l,fn){for(var i=0;i<10;i++){var b=SAVE.best[l][i];if(!b||(fn&&!fn(b)))return false}return true}
@@ -506,7 +506,7 @@ function tick(now){
     if(k==='clap'){if(now-G.clapT>=.28){G.clapT=now;sfx('clap')}}else if(now-G.wootT>=.75){G.wootT=now;sfx('woot')}
     if(c){var right=c.k==='l'?k==='woot':(k==='clap'||c.k==='e');
       if(c.s===0||c.s===2){var late=c.s===2,perfect=!late&&(c.k==='l'?G.start[k]-c.t<=L.wp:Math.abs(G.start[k]-c.t)<=L.perf);c.s=1;
-        if(!late){staff(right?(perfect?7:4):2);G.streak++;G.hits++;if(perfect&&right)G.perf++;G.score+=Math.round((perfect?100:60)*(right?1:.5)*(1+.1*Math.min(G.streak-1,10))*L.mul);
+        if(!late){staff(right?(c.k==='l'?(perfect?9:5.5):(perfect?7:4)):2);G.streak++;G.hits++;if(perfect&&right)G.perf++;G.score+=Math.round((perfect?100:60)*(right?1:.5)*(1+.1*Math.min(G.streak-1,10))*L.mul);
           ctxSay(k,'hit'+c.t,!right?(k==='woot'?SAY.oddW[0]:SAY.oddC[0]):k==='woot'?(perfect?(lvAt('p1',now)?pick('pw',SAY.perfW):SAY.perfW[2]):SAY.goodW[G.start[k]-c.t>L.ww*.8?0:1]):pick(perfect?'pc':'gc',perfect?SAY.perfC:SAY.goodC));
           if(c.k!=='l'&&!c.a){c.a=true;sfx('crowd')}}}
       else if(app)ctxSay(k,'more'+c.t,now-G.start[k]>1.2?SAY.more[0]:'');
@@ -871,7 +871,7 @@ function drawClub(st,V){
 }
 function drawPlay(st){
   var af=f>>1,j,game=mode==='game'&&G,rm=!game&&mode==='listen'&&RM,now=st.t,lines,left;
-  drawClub(st,{game:!!game,act:!!(game||rm),G:game?G:(rm||null),now:now,os:(game||rm)?ownerState(now):{k:0,away:false},cheer:!!(game||rm)&&CUES.some(function(c){return c.k!=='l'&&now>=c.t+(game?L.crowd:.45)&&now<=c.t+2.8}),lamps:true,notes:true,you:!!game&&now<7&&((af&4)||still)});
+  drawClub(st,{game:!!game,act:!!(game||rm),G:game?G:(rm||null),now:now,os:(game||rm)?ownerState(now):{k:0,away:false},cheer:!!(game||rm)&&CUES.some(function(c){return c.k!=='l'&&now>=c.t+(game?L.crowd:.45)&&now<=c.t+3.4}),lamps:true,notes:true,you:!!game&&now<7&&((af&4)||still)});
   text(two(st.cur+1)+' '+TXT[st.cur][0],8,4,WH);var tm=game?('0000'+G.score).slice(-5):fmt(st.t);text(tm,248-tm.length*8,4,WH);
   if(game){
     text('DATE',16,199,WH);text('STAFF',128,199,WH);
