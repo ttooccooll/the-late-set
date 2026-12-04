@@ -59,6 +59,7 @@ itself shown inside another site's frame, the same button opens the checkout in 
     encode.py         out/NN.wav to album/NN.mp3 with tags                     python3 encode.py [numbers]
     cues.py           works out the game's cues from the notes
     recue.py          rewrites only the cues in album/viz.json, no audio render
+    release.py        builds the album download: the ten tracks with the cover embedded, plus cover.png
     audit.py          prints every solo and cue with its time, for checking
 
 The music tools need Python 3 with numpy and scipy, and ffmpeg.
