@@ -170,6 +170,7 @@ def t03():
 # 4 ---------------------------------------------------------------- Silent Night, ballad, quarter-tone modulation
 def t04():
     s = Song("Snowfield at Night (Silent Night)", 72); P = Prog()
+    s.tri_lp = (700, 4)          # long, low bass notes in a quiet tune: round the triangle off hard
     SN = ("f4:1.5 g4:.5 f4:1 | d4:3 | f4:1.5 g4:.5 f4:1 | d4:3 | c5:2 c5:1 | a4:3 | bb4:2 bb4:1 | f4:3 | "
           "g4:2 g4:1 | bb4:1.5 a4:.5 g4:1 | f4:1.5 g4:.5 f4:1 | d4:3 | g4:2 g4:1 | bb4:1.5 a4:.5 g4:1 | f4:1.5 g4:.5 f4:1 | d4:3 | "
           "c5:2 c5:1 | eb5:1.5 c5:.5 a4:1 | bb4:3 | d5:3 | bb4:1.5 f4:.5 d4:1 | f4:1.5 eb4:.5 c4:1 | bb3:3 | r:3")

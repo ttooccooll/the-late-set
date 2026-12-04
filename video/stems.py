@@ -15,7 +15,7 @@ for n in range(1, 11):
              'p2': (fr['p2'][0], fr['p2'][1] if ch == 'p2' else z(fr['p2'][1]), fr['p2'][2]),
              'tri': (fr['tri'][0], fr['tri'][1] if ch == 'tri' else z(fr['tri'][1])),
              'noi': (fr['noi'][0], fr['noi'][1] if ch == 'drm' else z(fr['noi'][1]), fr['noi'][2])}
-        return chip.synth(g, hits if ch == 'drm' else [], NF)
+        return chip.synth(g, hits if ch == 'drm' else [], NF, getattr(s, 'tri_lp', 'default'))
     out = np.stack([only(c) for c in ('p1', 'p2', 'tri', 'drm')]).astype(np.float32)
     np.save(HERE + '/stem%02d.npy' % n, out)
     print(n, out.shape, [round(float(np.abs(c).max()), 4) for c in out], flush=True)

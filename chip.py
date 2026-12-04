@@ -144,8 +144,16 @@ def _noi_frames(evs, NF):
         idx[sl] = np.array(I.per)[np.minimum(i, len(I.per) - 1)]; mode[sl] = I.mode
     return idx, vol, mode
 
-def synth(fr, hits, NF):
+# The triangle is a 16-step staircase, and the steps put two thin, steady whistles about five octaves above every bass
+# note (its 31st and 33rd harmonics). Under a full band they pass for brightness; under a held note in a quiet tune, and
+# on a phone speaker that cannot play the bass note itself, they are the loudest thing in the bass. The steps are
+# rounded off before the mix: TRI_LP is (cutoff in Hz, filter order), and a tune can set its own as s.tri_lp.
+TRI_LP = (1100, 2)
+def synth(fr, hits, NF, tri_lp='default'):
     N = NF * SPF; out = np.empty(N, np.float32)
+    if tri_lp == 'default': tri_lp = TRI_LP
+    tsos = signal.butter(tri_lp[1], tri_lp[0] / (FS / 2), 'low', output='sos') if tri_lp else None
+    tzi = signal.sosfilt_zi(tsos) * 15.0 if tri_lp else None
     dl = np.full(N, 64, np.uint8); hits = sorted(hits)
     for k, (f0, name) in enumerate(hits):
         s0 = f0 * SPF; s1 = hits[k+1][0] * SPF if k + 1 < len(hits) else N
@@ -164,6 +172,7 @@ def synth(fr, hits, NF):
             idx = (acc(f, k, c0, c1) * 8).astype(np.int64) & 7
             pul += DUTY[np.repeat(duty[c0:c1], SPF), idx] * np.repeat(vol[c0:c1], SPF).astype(np.float32)
         tri = TRIW[(acc(ft, 2, c0, c1) * 32).astype(np.int64) & 31]
+        if tsos is not None: tri, tzi = signal.sosfilt(tsos, tri.astype(np.float64), zi=tzi); tri = np.maximum(tri, 0)
         p = acc(fn, 3, c0, c1).astype(np.int64); m = np.repeat(fr['noi'][2][c0:c1], SPF)
         nz = np.where(m > 0, L1[p % 93], L0[p % 32767]) * np.repeat(fr['noi'][1][c0:c1], SPF)
         po = 95.88 / (8128.0 / np.maximum(pul, 1e-6) + 100.0)
@@ -273,7 +282,7 @@ class Song:
         fr = {'p1': _pulse_frames(s.ev['p1'], NF), 'p2': _pulse_frames(s.ev['p2'], NF),
               'tri': _tri_frames(s.ev['tri'], NF), 'noi': _noi_frames(s.ev['noi'], NF)}
         hits = [(e['f0'], e['n']) for e in s.ev['dmc']]
-        y = synth(fr, hits, NF)
+        y = synth(fr, hits, NF, getattr(s, 'tri_lp', 'default'))
         peak = np.max(np.abs(y)); rms = np.sqrt(np.mean(y ** 2))
         y *= min(0.17 / rms, 0.97 / peak)
         with wave.open(path, 'wb') as w:
