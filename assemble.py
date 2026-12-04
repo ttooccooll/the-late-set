@@ -151,6 +151,36 @@ with open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8') as f:
     f.write(page)
 with open(os.path.join(OUT, 'about.html'), 'w', encoding='utf-8') as f:
     f.write(about)
+# One small page per way a night can end. A share from the end of a game links here, so the link's own preview card says
+# what happened even on a site that keeps nothing but the link. People who follow it land in the game. The sentences are
+# the ones game.js writes into the share note.
+if site:
+    TAIL = 'The Late Set is basically Guitar Hero for audience members.'
+    NIGHTS = {'heard': 'I just heard The Late Set from start to finish.'}
+    for n in range(1, 11):
+        NIGHTS['owner-%d' % n] = 'The club owner threw me out of the Blue Spruce during tune %d.' % n
+        NIGHTS['date-%d' % n] = 'My sweetheart walked out on me at the Blue Spruce during tune %d.' % n
+    for slug, lv in (('first-date', 'first date'), ('second-date', 'second date'), ('anniversary', 'anniversary')):
+        NIGHTS['clear-' + slug] = 'I closed the Blue Spruce. All ten tunes on a %s night.' % lv
+    os.makedirs(os.path.join(OUT, 'night'), exist_ok=True)
+    for slug, line in NIGHTS.items():
+        t = html.escape(line, quote=True); d = html.escape(TAIL + ' A one-screen 8-bit game in a jazz club on Christmas Eve, free in the browser.', quote=True)
+        with open(os.path.join(OUT, 'night', slug + '.html'), 'w', encoding='utf-8') as f:
+            f.write(f'''<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{t}</title>
+<meta name="description" content="{d}">
+<meta name="robots" content="noindex,follow">
+<link rel="canonical" href="{site}/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="The Late Set">
+<meta property="og:title" content="{t}">
+<meta property="og:description" content="{d}">
+<meta property="og:url" content="{site}/night/{slug}.html">
+<meta property="og:image" content="{url('thumb.png')}"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{t}"><meta name="twitter:description" content="{d}"><meta name="twitter:image" content="{url('thumb.png')}">
+<style>body{{background:#000;color:#fff;font:20px/1.4 monospace;padding:2em;text-align:center}}a{{color:#f8b800}}</style>
+</head><body><p>{t}</p><p><a href="../">Play The Late Set</a></p><script>location.replace('../')</script></body></html>
+''')
 with open(os.path.join(OUT, 'site.webmanifest'), 'w', encoding='utf-8') as f:
     json.dump({"name": "The Late Set", "short_name": "The Late Set", "description": DESC, "start_url": ".", "display": "standalone",
                "background_color": "#000000", "theme_color": "#000000",

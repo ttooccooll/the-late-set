@@ -184,7 +184,7 @@ main dd{margin:2px 0 0}
 </section>
 <section class="box">
 <h2 id="share">Pass it on</h2>
-<p>If you liked the set, tell somebody. Edit the note if you like. Each button only opens that site with the note filled in.</p>
+<p>If you liked the set, tell somebody. Edit the note if you like. Each button only opens that site with the note filled in. Facebook and LinkedIn take a link and nothing else, so for those two the note is copied for you to paste.</p>
 <textarea id="sharetext" rows="3" aria-label="The note to share"></textarea>
 <p class="chips">
 <button type="button" class="chip" id="s-copy">Copy</button>
@@ -246,14 +246,15 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!box.hidden
 (function(){var $=function(i){return document.getElementById(i)},E=encodeURIComponent,ta=$('sharetext'),note=$('sharenote');
 var url=location.origin+location.pathname.replace(/about\.html$/,''),best=0;
 try{var sv=JSON.parse(localStorage.getItem('late-set'));if(sv&&sv.top)best=Math.max(sv.top[0]|0,sv.top[1]|0,sv.top[2]|0)}catch(e){}
-var carried='';try{carried=sessionStorage.getItem('late-set-share')||'';sessionStorage.removeItem('late-set-share')}catch(e){}
+var carried='',cu='';try{carried=sessionStorage.getItem('late-set-share')||'';cu=sessionStorage.getItem('late-set-share-url')||'';sessionStorage.removeItem('late-set-share');sessionStorage.removeItem('late-set-share-url')}catch(e){}
+if(carried&&/^https:\/\/[a-z0-9.-]+\/night\/[a-z0-9-]+\.html$/.test(cu))url=cu;   // a night shared from the end of a game links to the page that says how it ended
 ta.value=carried||'The Late Set: an 8-bit Christmas jazz club game. Clap, woot and keep your sweetheart talking while the band plays carols as chiptune jazz.'+(best?' My best night at the Blue Spruce: '+best+' points.':'');
 function links(){var t=ta.value.trim(),both=E(t+' '+url);
   $('s-x').href='https://twitter.com/intent/tweet?text='+E(t)+'&url='+E(url);
   $('s-bsky').href='https://bsky.app/intent/compose?text='+both;
   $('s-threads').href='https://www.threads.net/intent/post?text='+both;
   $('s-fb').href='https://www.facebook.com/sharer/sharer.php?u='+E(url);
-  $('s-reddit').href='https://www.reddit.com/submit?url='+E(url)+'&title='+E('The Late Set: an 8-bit Christmas jazz club game');
+  $('s-reddit').href='https://www.reddit.com/submit?url='+E(url)+'&title='+E(t.slice(0,300)||'The Late Set');
   $('s-li').href='https://www.linkedin.com/sharing/share-offsite/?url='+E(url);
   $('s-wa').href='https://wa.me/?text='+both;
   $('s-tg').href='https://t.me/share/url?url='+E(url)+'&text='+E(t);
@@ -263,7 +264,8 @@ function copy(text,done){var t=document.createElement('textarea'),ok=false;t.val
   try{t.select();ok=document.execCommand('copy')}catch(e){}document.body.removeChild(t);
   if(ok){done(true);return}try{navigator.clipboard.writeText(text).then(function(){done(true)},function(){done(false)})}catch(e){done(false)}}
 $('s-copy').addEventListener('click',function(){copy(ta.value.trim()+' '+url,function(ok){note.textContent=ok?'Copied.':'Could not copy. Select the note and copy it by hand: the link is '+url})});
-if(navigator.share){$('s-native').hidden=false;$('s-native').addEventListener('click',function(){navigator.share({title:'The Late Set',text:ta.value.trim(),url:url}).catch(function(){})})}
+if(navigator.share){$('s-native').hidden=false;$('s-native').addEventListener('click',function(){navigator.share({title:'The Late Set',text:ta.value.trim()+' '+url}).catch(function(){})})}
+['s-fb','s-li'].forEach(function(id){$(id).addEventListener('click',function(){var who=id==='s-fb'?'Facebook':'LinkedIn';copy(ta.value.trim(),function(ok){note.textContent=ok?who+' only takes the link. Your note is copied, so paste it into the post.':who+' only takes the link. Copy the note by hand and paste it into the post.'})})});
 var RELAYS=['wss://relay.damus.io','wss://nos.lol','wss://relay.primal.net'];
 $('s-nostr').addEventListener('click',function(){var text=ta.value.trim()+' '+url;
   if(!window.nostr){copy(text,function(ok){note.textContent=ok?'Copied. Paste it into your Nostr app. (With a signing extension such as Alby, this button posts for you.)':'Copy the note by hand and paste it into your Nostr app.'});return}

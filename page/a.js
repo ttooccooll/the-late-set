@@ -24,7 +24,7 @@ function bricks(x0,y0,w,h){var x,y;R(x0,y0,w,h,BR);
   for(y=y0;y<y0+h;y+=8){R(x0,y+7,w,1,K);for(x=((y>>3)&1)?8:0;x<256;x+=16)if(x>=x0&&x<x0+w)R(x,y,1,8,K)}}
 function drape(x){R(x,64,16,80,NV);R(x+2,64,2,80,BL);R(x+10,64,2,80,BL);R(x+6,64,1,80,K);R(x+14,64,1,80,K);R(x,141,16,3,BL)}
 function gifts(){   // the tree's pot and the presents: sprites, in red and white
-  R(235,142,10,8,RD);R(235,142,10,2,WH);R(225,151,8,9,RD);R(228,151,2,9,WH);R(225,155,8,1,WH);R(246,153,8,7,WH);R(249,153,2,7,RD);R(246,156,8,1,RD);
+  R(239,142,3,9,W1);R(240,142,1,9,W0);R(235,151,10,9,RD);R(235,151,10,2,WH);R(225,151,8,9,RD);R(228,151,2,9,WH);R(225,155,8,1,WH);R(246,153,8,7,WH);R(249,153,2,7,RD);R(246,156,8,1,RD);
   R(226,149,3,2,WH);R(230,149,3,2,WH);R(229,150,1,1,WH);R(226,148,1,1,WH);R(232,148,1,1,WH);R(247,151,3,2,RD);R(251,151,3,2,RD);R(250,152,1,1,RD);R(247,150,1,1,RD);R(253,150,1,1,RD)}
 function backdrop(){
   var x,y,r;R(0,0,W,H,K);
@@ -59,7 +59,7 @@ function backdrop(){
   R(192,130,10,10,RD);R(192,130,10,1,WH);R(192,139,10,1,WH);R(193,140,1,4,WH);R(200,140,1,4,WH);
   disc(180,134,9,RD);
   // tree: the wall runs on behind it
-  var tier,q,l,rr;bricks(224,80,32,80);
+  var tier,q,l,rr;bricks(224,80,32,64);R(224,144,32,16,K);            // the last two courses are left out: the tree stands in a dark recess, down on the floor
   for(r=0;r<56;r++){tier=Math.floor(r/14);q=r%14;var w=Math.min(14,2+Math.floor(q*.8)+tier*2);
     if(q===13){for(x=240-w;x<=240+w;x++)if(((x+tier)&3)<2)R(x,86+r,1,1,GR)}             // ragged skirt under each tier
     else R(240-w,86+r,2*w+1,1,GR);

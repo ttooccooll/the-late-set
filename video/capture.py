@@ -15,7 +15,7 @@ key = lambda k: "document.dispatchEvent(new KeyboardEvent('keydown',{key:'%s'}))
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        pg = await sim.open_game(b, seed=20261224, sfxlen=(40 if MODE == 'story' else 1260), kind='wav')
+        pg = await sim.open_game(b, seed=20261224, sfxlen=1260, kind='wav')
         frames = []; t0 = time.time()
         async def run(n):
             left = n

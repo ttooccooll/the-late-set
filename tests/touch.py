@@ -42,6 +42,7 @@ async def main():
         await pg.wait_for_timeout(9500); s=await st(); print('auto ->',s['cur'],s['pm'],s['paused'],s['t'],s['G'])
         # get thrown out: talk repeatedly
         await pg.wait_for_timeout(5500)
+        await pg.evaluate("window.__game.G.staff=3")      # a few taps of Talk no longer empty the staff by themselves
         for i in range(8):
             bb=await pg.locator('#b3').bounding_box(); await pg.touchscreen.tap(bb['x']+30,bb['y']+20); await pg.wait_for_timeout(1400)
             s=await st()
@@ -53,7 +54,7 @@ async def main():
         # date leaves: wait with no talk (speed up)
         await pg.evaluate("window.__game.a.playbackRate=4"); await pg.wait_for_timeout(19000); s=await st(); print('date gone ->',s['pm'],s['G'],s['t'])
         hits=await pg.evaluate("window.__game.HIT.map(h=>[h.x,h.y,h.w,h.h])")
-        await pg.touchscreen.tap(*xy(128,hits[2][1]+6)); await pg.wait_for_timeout(500); s=await st(); print('title ->',s['screen'],s['pad'],s['paused'])
+        await pg.touchscreen.tap(*xy(128,hits[3][1]+6)); await pg.wait_for_timeout(500); s=await st(); print('title ->',s['screen'],s['pad'],s['paused'])
         box2=await pg.locator('#scene').bounding_box(); print('title box again',box2)
         print('errors',errs[:6])
         await ctx.close()
