@@ -11,7 +11,7 @@
   window.setInterval=(fn,ms)=>{const id=tid++;timers.push({id,t:now+ms,fn,every:ms});return id};window.clearInterval=window.clearTimeout;
   const DUR=__DUR__,els=new Set(),S=new WeakMap();
   const g=el=>{if(!S.has(el)){S.set(el,{src:'',pos:0,playing:false,t0:0,ended:false});els.add(el)}return S.get(el)};
-  const name=s=>((s.src.split('/').pop()||'').split('?')[0]),dur=s=>DUR[name(s)]||1e9;
+  const name=s=>((s.src.split('/').pop()||'').split('?')[0].replace(/^(\d\d)\.[0-9a-f]{8}\.mp3$/,'$1.mp3')),dur=s=>DUR[name(s)]||1e9;
   const P=HTMLMediaElement.prototype;window.__alog=[];
   Object.defineProperty(P,'src',{configurable:true,get(){return g(this).src},set(v){const s=g(this);if(s.playing){s.playing=false;__alog.push({ev:'stop',t:now})}s.src=String(v);s.pos=0;s.ended=false}});
   P.play=function(){const s=g(this);if(!s.playing){if(s.ended){s.pos=0;s.ended=false}s.playing=true;s.t0=now-s.pos*1000;__alog.push({ev:'play',f:name(s),t:now,pos:s.pos});this.dispatchEvent(new Event('play'))}return Promise.resolve()};

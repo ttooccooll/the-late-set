@@ -600,7 +600,8 @@ def pad(s, ch, P, t0, t1, inst, v=1.0, lo=55, hi=76, spd=2, mel='p1', **kw):
             n = voice(c, prev, lo, hi, sounding(s, mel, a, b) if mel else ()); prev = sum(n) / len(n)
             s.add(ch, a, b - a, n[0], inst, v, arp=[x - n[0] for x in n], arpspd=spd, **kw)
 
-def arps(s, ch, P, t0, t1, step, inst, pat=(0,1,2,3,2,1), lo=57, v=1.0, span=17, mel='p1'):
+def arps(s, ch, P, t0, t1, step, inst, pat=(0,1,2,3,2,1), lo=57, v=1.0, span=11, mel='p1'):
+    # the notes come from less than one octave, so the figure can never jump to the octave of its own low note
     k = 0; t = t0
     while t < t1 - 1e-6:
         c = P.at(t); m = sounding(s, mel, t, t + step) if mel and mel != ch else ()

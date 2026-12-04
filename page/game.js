@@ -42,8 +42,8 @@ try{var sv=JSON.parse(localStorage.getItem('late-set')||localStorage.getItem('si
   if(sv&&sv.best){if(Array.isArray(sv.best))SAVE.best=[sv.best[0]||{},sv.best[1]||{},sv.best[2]||{}];else SAVE.best[0]=sv.best;
     if(sv.top)SAVE.top=[sv.top[0]|0,sv.top[1]|0,sv.top[2]|0];if(sv.st)SAVE.st=sv.st;SAVE.lv=sv.lv|0}}catch(e){}
 function save(){try{localStorage.setItem('late-set',JSON.stringify(SAVE))}catch(e){}}
-var VQ='/*VER*/';VQ=VQ.length<20&&VQ.charAt(0)!=='/'?'?v='+VQ:'';try{if(window.top!==window.self)VQ=''}catch(e){VQ=''}   // only on the site itself: a host that frames the page may not take a query
-function loadViz(){vizTries++;try{fetch('viz.json'+VQ).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){VIZ=d}).catch(function(){if(vizTries<4)setTimeout(loadViz,1500*vizTries)})}catch(e){}}
+var VS='/*VER*/';VS=VS.length<20&&VS.charAt(0)!=='/'?'.'+VS:'';   // the audio and cue files carry the build's stamp in their names, so nothing can play an older take from a cache
+function loadViz(){vizTries++;try{fetch('viz'+(vizTries<3?VS:'')+'.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){VIZ=d}).catch(function(){if(vizTries<5)setTimeout(loadViz,1200*vizTries)})}catch(e){}}
 loadViz();
 function pick(key,arr){rot[key]=((rot[key]===undefined?-1:rot[key])+1)%arr.length;return arr[rot[key]]}
 function live(t){$('live').textContent=t}
@@ -201,7 +201,7 @@ function grade(){var hit=CUES.filter(function(c){return c.s===1}).length,r=CUES.
 function tryPlay(){var tok=++playTok,p;try{p=a.play()}catch(e){}
   if(p&&p.catch)p.catch(function(err){if(tok!==playTok||screen!=='play'||pm||!err||err.name!=='NotAllowedError')return;
     pm={title:'READY?',tc:GR,info:['PRESS START TO','HEAR THE BAND.'],sel:0,items:[['START',function(){pm=null;tryPlay();layout()}]]};layout()})}
-function startStage(i,carry){cur=(i+10)%10;stageSel=cur+2;screen='play';pm=null;notes.length=0;lastPage='';a.src=two(cur+1)+'.mp3'+VQ;if(mode==='game')newGame(carry);else G=null;tryPlay();layout();live('Stage '+(cur+1)+', '+TXT[cur][0]+'.');
+function startStage(i,carry){cur=(i+10)%10;stageSel=cur+2;screen='play';pm=null;notes.length=0;lastPage='';a.src=two(cur+1)+VS+'.mp3';if(mode==='game')newGame(carry);else G=null;tryPlay();layout();live('Stage '+(cur+1)+', '+TXT[cur][0]+'.');
   try{if('mediaSession' in navigator&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:TXT[cur][0].charAt(0)+TXT[cur][0].slice(1).toLowerCase()+' ('+TXT[cur][1].toLowerCase()+')',artist:'The Late Set',album:'The Late Set',artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]})}catch(e){}}
 try{if('mediaSession' in navigator){navigator.mediaSession.setActionHandler('nexttrack',function(){if(screen==='play'&&mode==='listen')startStage(cur+1)});navigator.mediaSession.setActionHandler('previoustrack',function(){if(screen==='play'&&mode==='listen')startStage(cur<=0?9:cur-1)})}}catch(e){}
 function go(to){screen=to;showQR=false;note='';if(to==='title')RUN=null;if(to==='credits'){credPage=0;credSel=2}if(to==='merch')merchSel=1;if(to==='records')recSel=0;
@@ -230,7 +230,8 @@ a.addEventListener('ended',function(){
       items:last?[['TITLE',function(){leave('title')}],['SHARE YOUR NIGHT',function(){shareNote(nightNote('clear'))}],['MERCH TABLE',function(){leave('merch')}]]:[['NEXT TUNE',function(){startStage(was+1,true)}],['STAGE SELECT',function(){stageSel=was+3;leave('stages')}]]};
     live(pm.title+'. Grade '+gr+'. Tonight '+tot+' points.'+(got.length?' New stamp.':''));layout();return}
   if(cur<9)startStage(cur+1);else{pm={title:'THE END',tc:GR,info:['THANK YOU FOR','LISTENING.'],sel:0,items:[['TITLE',function(){leave('title')}],['TELL A FRIEND',function(){shareNote(nightNote('heard'))}],['MERCH TABLE',function(){leave('merch')}]]};layout()}});
-a.addEventListener('error',function(){if(screen==='play'&&!pm){pm={title:'NO SOUND',tc:RD,info:['THIS TUNE COULD','NOT BE LOADED.'],sel:0,items:[['TRY AGAIN',function(){startStage(cur)}],['TITLE',function(){leave('title')}]]};layout()}});
+a.addEventListener('error',function(){if(VS&&screen==='play'){VS='';a.src=two(cur+1)+'.mp3';tryPlay();return}   // no stamped file here: fall back to the plain name
+  if(screen==='play'&&!pm){pm={title:'NO SOUND',tc:RD,info:['THIS TUNE COULD','NOT BE LOADED.'],sel:0,items:[['TRY AGAIN',function(){startStage(cur)}],['TITLE',function(){leave('title')}]]};layout()}});
 a.addEventListener('play',function(){if(endTok===playTok&&screen==='play'){a.pause();return}layout()});   // a lock-screen play button must not replay a tune that has ended
 try{if('mediaSession' in navigator){navigator.mediaSession.setActionHandler('play',function(){if(screen!=='play')return;if(pm){if(endTok===playTok||pm.title==='PAUSED'||pm.title==='READY?')pm.items[0][1]()}else tryPlay();render()});
   navigator.mediaSession.setActionHandler('pause',function(){if(screen!=='play'||pm)return;if(mode==='game')pauseMenu();else a.pause();render()})}}catch(e){}

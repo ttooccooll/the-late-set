@@ -71,7 +71,15 @@ import hashlib, glob
 _h = hashlib.sha1()
 for _f in sorted(glob.glob(os.path.join(OUT, '*.mp3'))) + [os.path.join(OUT, 'viz.json')]:
     _h.update(open(_f, 'rb').read())
-js = js.replace('/*VER*/', _h.hexdigest()[:8])
+VER = _h.hexdigest()[:8]
+js = js.replace('/*VER*/', VER)
+# ...and each file is also written under a name that carries the stamp, which no browser or app can have cached
+import shutil
+for _f in glob.glob(os.path.join(OUT, '??.????????.mp3')) + glob.glob(os.path.join(OUT, 'viz.????????.json')):
+    os.remove(_f)
+for _f in sorted(glob.glob(os.path.join(OUT, '??.mp3'))):
+    shutil.copyfile(_f, _f[:-4] + '.' + VER + '.mp3')
+shutil.copyfile(os.path.join(OUT, 'viz.json'), os.path.join(OUT, 'viz.' + VER + '.json'))
 
 ATITLE = "How to play The Late Set, the music, and the tip jar"
 ADESC = ("How to play The Late Set, the ten-track chiptune jazz soundtrack, and how to tip or buy the record "
