@@ -309,7 +309,7 @@ try{var sv=JSON.parse(localStorage.getItem('late-set')||localStorage.getItem('si
   if(sv&&sv.best){if(Array.isArray(sv.best))SAVE.best=[sv.best[0]||{},sv.best[1]||{},sv.best[2]||{}];else SAVE.best[0]=sv.best;
     if(sv.top)SAVE.top=[sv.top[0]|0,sv.top[1]|0,sv.top[2]|0];if(sv.st)SAVE.st=sv.st;SAVE.lv=sv.lv|0}}catch(e){}
 function save(){try{localStorage.setItem('late-set',JSON.stringify(SAVE))}catch(e){}}
-var VQ='5d800fa3';VQ=VQ.length<20&&VQ.charAt(0)!=='/'?'?v='+VQ:'';
+var VQ='5d800fa3';VQ=VQ.length<20&&VQ.charAt(0)!=='/'?'?v='+VQ:'';try{if(window.top!==window.self)VQ=''}catch(e){VQ=''}   // only on the site itself: a host that frames the page may not take a query
 function loadViz(){vizTries++;try{fetch('viz.json'+VQ).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){VIZ=d}).catch(function(){if(vizTries<4)setTimeout(loadViz,1500*vizTries)})}catch(e){}}
 loadViz();
 function pick(key,arr){rot[key]=((rot[key]===undefined?-1:rot[key])+1)%arr.length;return arr[rot[key]]}
