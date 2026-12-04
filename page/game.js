@@ -156,7 +156,7 @@ function hotLine(w){var n={r:'RUDY',d:'DOC',b:'AMOS',g:'GUS'}[w.charAt(0)];
 function tutOn(){return mode==='game'&&lvl===0&&cur===0}
 function tutPlan(){var l=CUES.filter(function(c){return c.k==='l'}),s=CUES.filter(function(c){return c.k==='s'})[0],e=CUES.filter(function(c){return c.k==='e'})[0],T={steps:[],done:{}};
   if(l.length<2||!s||!e)return null;
-  var c1=l[0],c2=l[1],mid=l.filter(function(c){return c.t>c2.t&&c.t<s.t}),gap=null,i,lastl=l[l.length-1],who=function(c){var w=hotWho(c.m);return w.length>2?'THE BAND':{r:'RUDY',d:'DOC',b:'AMOS',g:'GUS'}[w.charAt(0)]};
+  var c1=l[0],c2=l[1],mid=l.filter(function(c){return c.t>c2.t&&c.t<s.t}),gap=null,i,lastl=l[l.length-1],who=function(c){var w=hotWho(c.m);return w.length>2?'THE BAND':{r:'RUDY ON THE SAX',d:'DOC AT THE PIANO',b:'AMOS ON THE BASS',g:'GUS ON THE DRUMS'}[w.charAt(0)]};   // a new player does not know the names yet, so each comes with his instrument
   for(i=0;i+1<mid.length;i++)if(!gap||mid[i+1].t-mid[i].t>gap[1].t-gap[0].t)gap=[mid[i],mid[i+1]];
   T.c1=c1;T.c2=c2;T.s=s;T.e=e;
   T.ow=[{t0:c1.t+5.5,t1:c2.t-4.3}];if(gap&&gap[1].t-gap[0].t>8)T.ow.push({t0:gap[0].t+2.5,t1:Math.min(gap[1].t-2.4,gap[0].t+9.5)});
@@ -165,7 +165,7 @@ function tutPlan(){var l=CUES.filter(function(c){return c.k==='l'}),s=CUES.filte
   var S=function(t,m,id){T.steps.push({t:t,m:m,id:id})},b1=who(c1)==='THE BAND',b2=who(c2)==='THE BAND';
   S(.3,'TUNE ONE IS A PRACTICE ROUND. NOBODY GETS THROWN OUT OR WALKED OUT ON.');
   S(4.4,'HEARTS ARE YOUR DATE. NOTES ARE THE BAND AND THE CLUB OWNER. KEEP BOTH UP.');
-  S(c1.t-2.1,'LISTEN TO '+who(c1)+'. WHEN A PLAYER DOES SOMETHING HOT, HOLD WOOT TO LET HIM KNOW.');
+  S(c1.t-2.1,'LISTEN TO '+who(c1)+'. WHEN A PLAYER DOES SOMETHING HOT, HOLD WOOT.');
   S(c1.t+3,'','woot1');
   S(T.ow[0].t0,'THE CLUB OWNER STEPPED OUT. HOLD TALK AND CHAT WITH YOUR DATE WHILE HE IS GONE.');
   S(T.ow[0].t1-1.3,'HE IS COMING BACK. LET GO OF TALK.');
