@@ -150,8 +150,9 @@ function hotLine(w){var n={r:'RUDY',d:'DOC',b:'AMOS',g:'GUS'}[w.charAt(0)];
     :pick('hot',[n+' WAS IN THE MIDDLE OF SOMETHING GOOD. HE HEARD YOU TALK THROUGH IT.','YOU TALKED OVER '+n+" JUST AS HE GOT TO THE GOOD PART. HE NOTICED.",n+' LOOKS STRAIGHT AT YOUR TABLE. THAT WAS HIS MOMENT.'])}
 // ---- Tune one on a first date is a practice round. It teaches one thing at a time, at the moment the band or the club
 // owner gives the chance to do it: woot at the first two hot moments, talk on his first two kitchen trips, clap when the solo
-// ends and when the tune does. The button to hold lights up when it is the right time, and nobody can be thrown out or walked
-// out on while it lasts. Every time in it is worked out from the tune's own cues, so it follows the music as recorded.
+// ends and when the tune does. It talks the way you would to a friend new to the club, about what to listen for, and names the
+// button. The button lights up only the first time each one is used: after that the player goes by ear. Nobody can be thrown
+// out or walked out on while it lasts. Every time in it is worked out from the tune's own cues, so it follows the music as recorded.
 function tutOn(){return mode==='game'&&lvl===0&&cur===0}
 function tutPlan(){var l=CUES.filter(function(c){return c.k==='l'}),s=CUES.filter(function(c){return c.k==='s'})[0],e=CUES.filter(function(c){return c.k==='e'})[0],T={steps:[],done:{}};
   if(l.length<2||!s||!e)return null;
@@ -161,30 +162,30 @@ function tutPlan(){var l=CUES.filter(function(c){return c.k==='l'}),s=CUES.filte
   T.ow=[{t0:c1.t+5.5,t1:c2.t-4.3}];if(gap&&gap[1].t-gap[0].t>8)T.ow.push({t0:gap[0].t+2.5,t1:Math.min(gap[1].t-2.4,gap[0].t+9.5)});
   var after=l.filter(function(c){return c.t>s.t})[0];if(after&&after.t-s.t>6)T.ow.push({t0:s.t+2.25,t1:after.t-1.6});
   T.ow.forEach(function(o){o.m0=false;o.m1=false});
-  var S=function(t,m,id){T.steps.push({t:t,m:m,id:id})},h=who(c1)==='THE BAND'?'THEM':'HIM';
+  var S=function(t,m,id){T.steps.push({t:t,m:m,id:id})},b1=who(c1)==='THE BAND',b2=who(c2)==='THE BAND';
   S(.3,'TUNE ONE IS A PRACTICE ROUND. NOBODY GETS THROWN OUT OR WALKED OUT ON.');
   S(4.4,'HEARTS ARE YOUR DATE. NOTES ARE THE BAND AND THE CLUB OWNER. KEEP BOTH UP.');
-  S(c1.t-2.1,'WATCH '+who(c1)+'. WHEN NOTES FLOAT UP OFF '+h+', HOLD WOOT.');
+  S(c1.t-2.1,'LISTEN TO '+who(c1)+'. WHEN A PLAYER DOES SOMETHING HOT, HOLD WOOT TO LET HIM KNOW.');
   S(c1.t+3,'','woot1');
   S(T.ow[0].t0,'THE CLUB OWNER STEPPED OUT. HOLD TALK AND CHAT WITH YOUR DATE WHILE HE IS GONE.');
   S(T.ow[0].t1-1.3,'HE IS COMING BACK. LET GO OF TALK.');
   S(T.ow[0].t1+.3,'','talk1');
-  S(c2.t-2,'NOTES OVER '+who(c2)+' NEXT. HOLD WOOT WHEN YOU SEE THEM.');
-  S(c2.t+3.2,'NEVER TALK WHILE NOTES ARE FLOATING. THAT PLAYER WILL TAKE IT PERSONALLY.');
+  S(c2.t-2,'LISTEN TO '+who(c2)+' NOW. IF WHAT '+(b2?'THEY PLAY':'HE PLAYS')+' GRABS YOU, HOLD WOOT.');
+  S(c2.t+3.2,"NEVER TALK OVER SOMEBODY'S BIG MOMENT. HE WILL TAKE IT PERSONALLY.");
   if(T.ow[1])S(T.ow[1].t0,'HE IS GONE AGAIN. TALK. A LOUD BAND COVERS YOUR VOICE, A QUIET ONE DOES NOT.');
-  S(s.t-L.lead-2.6,'WHEN A SOLO ENDS, HOLD CLAP. BEST IF YOUR HANDS ARE THE FIRST IN THE ROOM.');
-  if(lastl.t>s.t&&e.t-lastl.t>9){S(lastl.t+2.9,'A WRONG CLAP OR WOOT COSTS NOTES. SO DOES TALKING WHEN HE CAN HEAR.');S(e.t-L.lead-3,'LAST THING. WHEN THE TUNE ENDS, HOLD CLAP.')}
+  S(s.t-L.lead-2.6,'YOU WILL HEAR A SOLO WIND DOWN. WHEN IT ENDS, HOLD CLAP.');
+  if(lastl.t>s.t&&e.t-lastl.t>9){S(lastl.t+2.9,'CLAP OR WOOT AT NOTHING AND THE ROOM NOTICES. TALK WHEN HE CAN HEAR AND HE DOES.');S(e.t-L.lead-3,'LAST THING. WHEN THE TUNE ENDS, HOLD CLAP.')}
   T.steps.sort(function(x,y){return x.t-y.t});T.talked=0;return T}
 function tutTick(now,os,dt){var T=G.tut,want='';if(!T)return;
   if(isOn('talk',now)&&now>=T.ow[0].t0&&now<T.ow[0].t1)T.talked+=dt;
   T.steps.forEach(function(p,i){if(T.done[i]||now<p.t)return;T.done[i]=true;if(now>p.t+1.5)return;
-    if(p.id==='woot1')say(T.c1.s===1?'THAT IS A WOOT. DO IT WHENEVER NOTES FLOAT UP.':'THAT WAS A MOMENT TO WOOT. WATCH FOR THE NOTES. THERE WILL BE MORE.',4);
+    if(p.id==='woot1')say(T.c1.s===1?'THAT IS IT. ANY TIME SOMEBODY PLAYS SOMETHING THAT GETS YOU, WOOT.':'THAT WAS WORTH A WOOT. KEEP YOUR EARS OPEN. THERE WILL BE MORE.',4);
     else if(p.id==='talk1'){if(T.talked<.8)say('HE IS BACK. NEXT TIME HE LEAVES, HOLD TALK. YOUR DATE WANTS TO CHAT.',4)}
     else say(p.m,4)});
   if(!T.sMiss&&T.s.s===2){T.sMiss=true;say('THAT WAS THE END OF THE SOLO. NEXT TIME, HOLD CLAP.',4)}
-  // the button to hold right now
-  var c=CUES.filter(function(q){return q.s===0&&(q.k==='l'?now>=q.t-.3&&now<=q.t+L.wp:now>=q.t-.3&&now<=q.t+L.win)})[0],hot=CUES.some(function(q){return q.k==='l'&&now>=q.t-1&&now<=q.t+2.4});
-  if(c)want=c.k==='l'?'woot':'clap';else if(os.away&&!G.hear&&!hot&&now>WARM&&OW.some(function(o){return now>=o.t0+.6&&now<o.t1-1.3}))want='talk';
+  // the button to hold right now, the first time each one comes up
+  var c=[T.c1,T.s].filter(function(q){return q.s===0&&(q.k==='l'?now>=q.t-.3&&now<=q.t+L.wp:now>=q.t-.3&&now<=q.t+L.win)})[0],o=T.ow[0];
+  if(c)want=c.k==='l'?'woot':'clap';else if(os.away&&!G.hear&&now>=o.t0+.6&&now<o.t1-1.3)want='talk';
   tutBtn(want)}
 function tutBtn(want){if(tutBtn.cur===want)return;tutBtn.cur=want;KIND.forEach(function(k,i){var b=$('b'+(i+1));if(b)b.classList.toggle('hint',k===want)})}
 function staff(d){G.staff=Math.max(G.tut?34:0,Math.min(100,G.staff+d));G.sT=performance.now();G.sD=d}
