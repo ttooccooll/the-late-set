@@ -551,7 +551,9 @@ def lick(s, ch, P, t0, text, inst, v=1.0, lo=60, hi=93, bar=None, bop=False, tag
 
 
 # ---------------- second pass: livelier tone, melody-aware voicings, a rhythm section that varies ----------------
-LEAD.pwm = (14, 9, [2, 1]); LEADB.pwm = (16, 10, [1, 2]); SOFT.pwm = (24, 12, [2, 1]); FIN.pwm = (8, 6, [2, 1, 0, 1])
+# No pulse-width wobble on held notes. Flipping between the 50% and 25% shapes switches the wave's second harmonic, the
+# octave, on and off, and at a slow tempo that is heard as a separate high note pinging off the beat inside the melody.
+# (It was: LEAD every 9 frames, LEADB every 10, SOFT every 12, FIN every 6.)
 
 def sounding(s, ch, t0, t1):
     return [int(round(e['n'] - e['sh'])) % 12 for e in s.ev[ch] if e['t'] < t1 - 1e-6 and e['t'] + e['d'] > t0 + 1e-6]
