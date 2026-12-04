@@ -52,7 +52,7 @@ async def main():
         hits=await pg.evaluate("window.__game.HIT.map(h=>[h.x,h.y,h.w,h.h])")
         await pg.touchscreen.tap(*xy(128,hits[0][1]+6)); await pg.wait_for_timeout(800); s=await st(); print('try again ->',s['cur'],s['pm'],s['paused'],s['G'])
         # date leaves: wait with no talk (speed up)
-        await pg.evaluate("window.__game.a.playbackRate=4"); await pg.wait_for_timeout(19000); s=await st(); print('date gone ->',s['pm'],s['G'],s['t'])
+        await pg.evaluate("window.__game.G.tut=null;window.__game.a.playbackRate=4"); await pg.wait_for_timeout(19000); s=await st(); print('date gone ->',s['pm'],s['G'],s['t'])
         hits=await pg.evaluate("window.__game.HIT.map(h=>[h.x,h.y,h.w,h.h])")
         await pg.touchscreen.tap(*xy(128,hits[3][1]+6)); await pg.wait_for_timeout(500); s=await st(); print('title ->',s['screen'],s['pad'],s['paused'])
         box2=await pg.locator('#scene').bounding_box(); print('title box again',box2)
