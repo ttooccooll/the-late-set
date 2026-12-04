@@ -104,10 +104,10 @@ def t02():
     lick(s, 'p1', P, t, J2a, TENOR, bar=4, bop=True, tag='jingle 2a', show=SHOW); rhy(t, 4, 9, sn=busy, fill=False)
     drums(s, t+16, 4, 4, noi=["s.ss.s.s","s..s.ss.","ssssS.s.","s.s.SSSS"], dmc=["n..k.n.k","k.tt.u.k","n.n.k.tu","ttuuk.kk"])
     lick(s, 'p1', P, t+32, J2b, TENOR, bar=4, bop=True, tag='jingle 2b', show=SHOW); rhy(t+32, 4, 10, sn=busy, fill=False)
-    s.add('noi', t+32, 1, 0, NK['c']); s.mark(t+32.5, 'l', 'g')
+    s.add('noi', t+32, 1, 0, NK['c']); s.mark(t+32, 'l', 'g')
     drums(s, t+48, 2, 4, noi=["s.ss.sss","S.S.SSSS"], dmc=["k.t.tu.u","n.n.ttuu"])
     lick(s, 'p1', P, t+56, J2c, TENOR, bar=4, bop=True, tag='jingle 2c', show=SHOW); rhy(t+56, 2, 12, sn=busy)
-    s.add('noi', t+56, 1, 0, NK['c']); s.mark(t+56.5, 'l', 'g'); t += 64; s.mark(t, 's')
+    s.add('noi', t+56, 1, 0, NK['c']); s.mark(t+56, 'l', 'g'); t += 64; s.mark(t, 's')
     # out head: verse in G, chorus a major third down in E-flat
     P.add(cV % 'Bb7'); x = s.play('p1', t, seq(V1 + " | " + V2), LEADB, tr=12)
     lint(s, P, 'p1', t, x, tag='jingle verse2'); rhy(t, 16, 11); t = x

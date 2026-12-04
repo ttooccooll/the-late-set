@@ -311,7 +311,7 @@ try{var sv=JSON.parse(localStorage.getItem('late-set')||localStorage.getItem('si
   if(sv&&sv.best){if(Array.isArray(sv.best))SAVE.best=[sv.best[0]||{},sv.best[1]||{},sv.best[2]||{}];else SAVE.best[0]=sv.best;
     if(sv.top)SAVE.top=[sv.top[0]|0,sv.top[1]|0,sv.top[2]|0];if(sv.st)SAVE.st=sv.st;SAVE.lv=sv.lv|0}}catch(e){}
 function save(){try{localStorage.setItem('late-set',JSON.stringify(SAVE))}catch(e){}}
-var VS='43eae132';VS=VS.length<20&&VS.charAt(0)!=='/'?'.'+VS:'';   // the audio and cue files carry the build's stamp in their names, so nothing can play an older take from a cache
+var VS='60621f05';VS=VS.length<20&&VS.charAt(0)!=='/'?'.'+VS:'';   // the audio and cue files carry the build's stamp in their names, so nothing can play an older take from a cache
 function loadViz(){vizTries++;try{fetch('viz'+(vizTries<3?VS:'')+'.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){VIZ=d}).catch(function(){if(vizTries<5)setTimeout(loadViz,1200*vizTries)})}catch(e){}}
 loadViz();
 function pick(key,arr){rot[key]=((rot[key]===undefined?-1:rot[key])+1)%arr.length;return arr[rot[key]]}
@@ -732,10 +732,10 @@ function page(st){var n=STORY[st.cur].length,seg=D[st.cur]/n,i=Math.min(n-1,Math
 // key change), the soloist as his solo comes to its end, and everybody as the tune does.
 function feat(st,now){var v=VIZ&&VIZ[two(st.cur+1)],o={r:false,d:false,b:false,g:false};
   if(!v)return o;
-  (v.cues||[]).forEach(function(c){var m=c[3]||'',k=c[1],fill=/TOMS|ROLLS/.test(m),a=k==='l'?(fill?1.6:.3):k==='e'?2.5:2,z=k==='l'?(fill?.8:2.4):1.4;
+  (v.cues||[]).forEach(function(c){var m=c[3]||'',k=c[1],fill=/FILL/.test(m),a=k==='l'?(fill?1.6:.3):k==='e'?2.5:2,z=k==='l'?(fill?.8:2.4):1.4;
     if(now<c[0]-a||now>c[0]+z)return;
-    var all=k==='e'||/WHOLE|LAYS OUT/.test(m);
-    if(all||/RUDY/.test(m)||(k==='s'&&c[2]==='r'))o.r=true;if(all||/DOC/.test(m)||(k==='s'&&c[2]==='d'))o.d=true;if(all||/AMOS/.test(m))o.b=true;if(all||/GUS/.test(m))o.g=true});
+    var all=k==='e'||/WHOLE BAND|THE BAND/.test(m)||(k==='l'&&m&&!/RUDY|DOC|AMOS|GUS/.test(m));
+    if(all||/RUDY/.test(m)||(k==='s'&&c[2]==='r'))o.r=true;if(all||/DOC/.test(m)||(k==='s'&&c[2]==='d'))o.d=true;if(all||/AMOS/.test(m))o.b=true;if(all||(/GUS/.test(m)&&!/GUS LAYS OUT/.test(m)))o.g=true});
   return o}
 function near(now,T,d){return now>=T&&now-T<d}
 function drawClub(st,V){

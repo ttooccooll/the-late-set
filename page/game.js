@@ -463,10 +463,10 @@ function page(st){var n=STORY[st.cur].length,seg=D[st.cur]/n,i=Math.min(n-1,Math
 // key change), the soloist as his solo comes to its end, and everybody as the tune does.
 function feat(st,now){var v=VIZ&&VIZ[two(st.cur+1)],o={r:false,d:false,b:false,g:false};
   if(!v)return o;
-  (v.cues||[]).forEach(function(c){var m=c[3]||'',k=c[1],fill=/TOMS|ROLLS/.test(m),a=k==='l'?(fill?1.6:.3):k==='e'?2.5:2,z=k==='l'?(fill?.8:2.4):1.4;
+  (v.cues||[]).forEach(function(c){var m=c[3]||'',k=c[1],fill=/FILL/.test(m),a=k==='l'?(fill?1.6:.3):k==='e'?2.5:2,z=k==='l'?(fill?.8:2.4):1.4;
     if(now<c[0]-a||now>c[0]+z)return;
-    var all=k==='e'||/WHOLE|LAYS OUT/.test(m);
-    if(all||/RUDY/.test(m)||(k==='s'&&c[2]==='r'))o.r=true;if(all||/DOC/.test(m)||(k==='s'&&c[2]==='d'))o.d=true;if(all||/AMOS/.test(m))o.b=true;if(all||/GUS/.test(m))o.g=true});
+    var all=k==='e'||/WHOLE BAND|THE BAND/.test(m)||(k==='l'&&m&&!/RUDY|DOC|AMOS|GUS/.test(m));
+    if(all||/RUDY/.test(m)||(k==='s'&&c[2]==='r'))o.r=true;if(all||/DOC/.test(m)||(k==='s'&&c[2]==='d'))o.d=true;if(all||/AMOS/.test(m))o.b=true;if(all||(/GUS/.test(m)&&!/GUS LAYS OUT/.test(m)))o.g=true});
   return o}
 function near(now,T,d){return now>=T&&now-T<d}
 function drawClub(st,V){

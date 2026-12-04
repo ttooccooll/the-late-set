@@ -67,10 +67,12 @@ The music tools need Python 3 with numpy and scipy, and ffmpeg.
 
 `album/viz.json` holds, for each tune, the activity of the five sound channels 20 times a second and a list of cues:
 `[seconds, kind, who, line]`. Kind `s` is the end of a solo and `e` the end of the tune; those want a clap. Kind `l` is
-a moment that wants a woot, and it carries a line of text for the game to show. `cues.py` writes each line from what
-the notes do at that instant: a key change, a drum fill, somebody coming in or dropping out, a trill, a held high note.
-A marked moment where none of that can be found in the notes is dropped, so the game never describes something the
-band did not play.
+a moment that wants a woot, and it carries a line of text for the game to show. `cues.py` works every word of that
+line out from the notes and the chord chart. A held note is named with its place in the chord under it ("the third of
+E 7"), and called high only when it is. A drum fill is counted and its drums named. A key change says which keys. A
+cross-rhythm gives its ratio ("four against three"). Trading, a figure moved through the changes, parallel harmony
+and a bass line walking down by half steps are found the same way. A marked moment where nothing of the kind can be
+found in the notes is dropped, so the game never describes something the band did not play.
 
 ### Rules, in short
 

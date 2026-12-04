@@ -225,7 +225,7 @@ def chord(sym, tr=0, t=0.0, d=1.0):
     root = (PCN[m.group(1)] + tr) % 12
     return Ch(t, d, root, q, (PCN[m.group(3)] + tr) % 12 if m.group(3) else root)
 class Prog:
-    def __init__(s): s.c = []; s.end = 0.0; s._t = []
+    def __init__(s): s.c = []; s.end = 0.0; s._t = []; Prog.last = s
     def add(s, text, tr=0, u=1.0, rep=1):
         for _ in range(rep):
             d = 1.0
@@ -537,8 +537,9 @@ def lick(s, ch, P, t0, text, inst, v=1.0, lo=60, hi=93, bar=None, bop=False, tag
         if 't' in fl:
             c = P.at(tt); sc = set((c.root + x) % 12 for x in Q[c.q][1]); x = 1 if (p + 1) % 12 in sc else 2
             kw['arp'] = [0, 0, 0, x, x, x]
+        cc = P.at(tt); kw['lk'] = (tag, spec, fl, cc.root, cc.q)
         s.add(ch, tt, dd, p, inst, vv, **kw); out.append((tt, p, dd)); prev = p
-        if ('!' in fl and dd >= 1) or 't' in fl or '%' in fl: s.mark(tt + dd, 'l', 'r' if ch == 'p1' else 'd', ('t' if 't' in fl else '%' if '%' in fl else '!', p))
+        if ('!' in fl and dd >= 1) or 't' in fl or '%' in fl: s.mark(tt + dd, 'l', 'r' if ch == 'p1' else 'd', ('t' if 't' in fl else '%' if '%' in fl else '!', p, tt))
     lint(s, P, ch, t0, t, tag=tag + ' solo')
     if show:
         line = []; b = -1
@@ -649,8 +650,8 @@ def drums(s, t0, bars, bar, noi=None, dmc=None, v=1.0, fill=None):
             p = (pats if isinstance(pats, str) else pats[idx % len(pats)]).replace(' ', ''); st = bar / len(p)
             for i, x in enumerate(p):
                 if x == '.': continue
-                if ch == 'noi': s.add('noi', t0 + b * bar + i * st, st, 0, NK[x], v)
-                else: s.add('dmc', t0 + b * bar + i * st, st, x)
+                if ch == 'noi': s.add('noi', t0 + b * bar + i * st, st, 0, NK[x], v, bar=bar)
+                else: s.add('dmc', t0 + b * bar + i * st, st, x, bar=bar)
     return t0 + bars * bar
 
 def harm(s, src, dst, P, t0, t1, inst, v=.7, ivs=(3,4,8,9,5,7), fixed=None):
