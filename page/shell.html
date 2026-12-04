@@ -92,6 +92,9 @@ main.playing .down{visibility:hidden}
 .pad button.r{border-color:var(--red)}
 .pad button.g{border-color:var(--green)}
 .pad button.q{border-color:var(--dim);color:var(--gray);box-shadow:none}
+.pad button.hint{animation:hint .5s steps(2,jump-none) infinite}
+@keyframes hint{from{box-shadow:0 0 0 3px var(--white),0 0 18px rgba(252,252,252,.7)}to{box-shadow:0 0 10px rgba(252,252,252,.1)}}
+@media (prefers-reduced-motion:reduce){.pad button.hint{animation:none;box-shadow:0 0 0 3px var(--white)}}
 .pad button.wide{grid-column:1/4;padding:9px 2px;border-color:var(--dim);color:var(--gray);font-size:9px}
 .pad.dim{visibility:hidden}
 main.side .pad{flex:none;width:132px;grid-template-columns:1fr;gap:10px}

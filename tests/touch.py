@@ -42,7 +42,7 @@ async def main():
         await pg.wait_for_timeout(9500); s=await st(); print('auto ->',s['cur'],s['pm'],s['paused'],s['t'],s['G'])
         # get thrown out: talk repeatedly
         await pg.wait_for_timeout(5500)
-        await pg.evaluate("window.__game.G.staff=3")      # a few taps of Talk no longer empty the staff by themselves
+        await pg.evaluate("window.__game.G.tut=null;window.__game.G.staff=3")      # out of the practice round, where nobody can be thrown out, and close to the edge
         for i in range(8):
             bb=await pg.locator('#b3').bounding_box(); await pg.touchscreen.tap(bb['x']+30,bb['y']+20); await pg.wait_for_timeout(1400)
             s=await st()

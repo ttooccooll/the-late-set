@@ -148,8 +148,47 @@ function hotWho(m){var o=[];[['RUDY','r'],['DOC','d'],['AMOS','b'],['GUS','g']].
 function hotLine(w){var n={r:'RUDY',d:'DOC',b:'AMOS',g:'GUS'}[w.charAt(0)];
   return w.length>2?pick('hotb',['THE WHOLE BAND HEARD YOU TALK THROUGH THAT. FOUR COLD LOOKS.','YOU TALKED OVER THE BEST PART. THE BAND NOTICED.'])
     :pick('hot',[n+' WAS IN THE MIDDLE OF SOMETHING GOOD. HE HEARD YOU TALK THROUGH IT.','YOU TALKED OVER '+n+" JUST AS HE GOT TO THE GOOD PART. HE NOTICED.",n+' LOOKS STRAIGHT AT YOUR TABLE. THAT WAS HIS MOMENT.'])}
-function staff(d){G.staff=Math.max(0,Math.min(100,G.staff+d));G.sT=performance.now();G.sD=d}
-function love(d){G.date=Math.max(0,Math.min(100,G.date+d));G.dT=performance.now();G.dD=d}
+// ---- Tune one on a first date is a practice round. It teaches one thing at a time, at the moment the band or the club
+// owner gives the chance to do it: woot at the first two hot moments, talk on his first two kitchen trips, clap when the solo
+// ends and when the tune does. The button to hold lights up when it is the right time, and nobody can be thrown out or walked
+// out on while it lasts. Every time in it is worked out from the tune's own cues, so it follows the music as recorded.
+function tutOn(){return mode==='game'&&lvl===0&&cur===0}
+function tutPlan(){var l=CUES.filter(function(c){return c.k==='l'}),s=CUES.filter(function(c){return c.k==='s'})[0],e=CUES.filter(function(c){return c.k==='e'})[0],T={steps:[],done:{}};
+  if(l.length<2||!s||!e)return null;
+  var c1=l[0],c2=l[1],mid=l.filter(function(c){return c.t>c2.t&&c.t<s.t}),gap=null,i,lastl=l[l.length-1],who=function(c){var w=hotWho(c.m);return w.length>2?'THE BAND':{r:'RUDY',d:'DOC',b:'AMOS',g:'GUS'}[w.charAt(0)]};
+  for(i=0;i+1<mid.length;i++)if(!gap||mid[i+1].t-mid[i].t>gap[1].t-gap[0].t)gap=[mid[i],mid[i+1]];
+  T.c1=c1;T.c2=c2;T.s=s;T.e=e;
+  T.ow=[{t0:c1.t+5.5,t1:c2.t-4.3}];if(gap&&gap[1].t-gap[0].t>8)T.ow.push({t0:gap[0].t+2.5,t1:Math.min(gap[1].t-2.4,gap[0].t+9.5)});
+  var after=l.filter(function(c){return c.t>s.t})[0];if(after&&after.t-s.t>6)T.ow.push({t0:s.t+2.25,t1:after.t-1.6});
+  T.ow.forEach(function(o){o.m0=false;o.m1=false});
+  var S=function(t,m,id){T.steps.push({t:t,m:m,id:id})},h=who(c1)==='THE BAND'?'THEM':'HIM';
+  S(.3,'TUNE ONE IS A PRACTICE ROUND. NOBODY GETS THROWN OUT OR WALKED OUT ON.');
+  S(4.4,'HEARTS ARE YOUR DATE. NOTES ARE THE BAND AND THE CLUB OWNER. KEEP BOTH UP.');
+  S(c1.t-2.1,'WATCH '+who(c1)+'. WHEN NOTES FLOAT UP OFF '+h+', HOLD WOOT.');
+  S(c1.t+3,'','woot1');
+  S(T.ow[0].t0,'THE CLUB OWNER STEPPED OUT. HOLD TALK AND CHAT WITH YOUR DATE WHILE HE IS GONE.');
+  S(T.ow[0].t1-1.3,'HE IS COMING BACK. LET GO OF TALK.');
+  S(T.ow[0].t1+.3,'','talk1');
+  S(c2.t-2,'NOTES OVER '+who(c2)+' NEXT. HOLD WOOT WHEN YOU SEE THEM.');
+  S(c2.t+3.2,'NEVER TALK WHILE NOTES ARE FLOATING. THAT PLAYER WILL TAKE IT PERSONALLY.');
+  if(T.ow[1])S(T.ow[1].t0,'HE IS GONE AGAIN. TALK. A LOUD BAND COVERS YOUR VOICE, A QUIET ONE DOES NOT.');
+  S(s.t-L.lead-2.6,'WHEN A SOLO ENDS, HOLD CLAP. BEST IF YOUR HANDS ARE THE FIRST IN THE ROOM.');
+  if(lastl.t>s.t&&e.t-lastl.t>9){S(lastl.t+2.9,'A WRONG CLAP OR WOOT COSTS NOTES. SO DOES TALKING WHEN HE CAN HEAR.');S(e.t-L.lead-3,'LAST THING. WHEN THE TUNE ENDS, HOLD CLAP.')}
+  T.steps.sort(function(x,y){return x.t-y.t});T.talked=0;return T}
+function tutTick(now,os,dt){var T=G.tut,want='';if(!T)return;
+  if(isOn('talk',now)&&now>=T.ow[0].t0&&now<T.ow[0].t1)T.talked+=dt;
+  T.steps.forEach(function(p,i){if(T.done[i]||now<p.t)return;T.done[i]=true;if(now>p.t+1.5)return;
+    if(p.id==='woot1')say(T.c1.s===1?'THAT IS A WOOT. DO IT WHENEVER NOTES FLOAT UP.':'THAT WAS A MOMENT TO WOOT. WATCH FOR THE NOTES. THERE WILL BE MORE.',4);
+    else if(p.id==='talk1'){if(T.talked<.8)say('HE IS BACK. NEXT TIME HE LEAVES, HOLD TALK. YOUR DATE WANTS TO CHAT.',4)}
+    else say(p.m,4)});
+  if(!T.sMiss&&T.s.s===2){T.sMiss=true;say('THAT WAS THE END OF THE SOLO. NEXT TIME, HOLD CLAP.',4)}
+  // the button to hold right now
+  var c=CUES.filter(function(q){return q.s===0&&(q.k==='l'?now>=q.t-.3&&now<=q.t+L.wp:now>=q.t-.3&&now<=q.t+L.win)})[0],hot=CUES.some(function(q){return q.k==='l'&&now>=q.t-1&&now<=q.t+2.4});
+  if(c)want=c.k==='l'?'woot':'clap';else if(os.away&&!G.hear&&!hot&&now>WARM&&OW.some(function(o){return now>=o.t0+.6&&now<o.t1-1.3}))want='talk';
+  tutBtn(want)}
+function tutBtn(want){if(tutBtn.cur===want)return;tutBtn.cur=want;KIND.forEach(function(k,i){var b=$('b'+(i+1));if(b)b.classList.toggle('hint',k===want)})}
+function staff(d){G.staff=Math.max(G.tut?34:0,Math.min(100,G.staff+d));G.sT=performance.now();G.sD=d}
+function love(d){G.date=Math.max(G.tut?30:0,Math.min(100,G.date+d));G.dT=performance.now();G.dD=d}
 // p is the priority: 3 a hint or the result of something you did, 2 a miss, 1 the owner, 0 colour. A fresh line is not replaced by a less important one; that one waits.
 function say(m,p){if(!G)return;p=p||0;var n=performance.now();
   if(p<G.msgP&&n-G.msgT<2300){G.pend={m:m,p:p,t:n};return}
@@ -175,11 +214,12 @@ function upAll(){if(G)G.hold={clap:false,woot:false,talk:false}}
 function ctxSay(kind,ctx,m,p){if(G.ctx[kind]===ctx)return false;G.ctx[kind]=ctx;if(m)say(m,p===undefined?3:p);return true}
 function tick(now){
   if(mode!=='game'||screen!=='play'||cur<0||!G||G.over||G.clear||pm||a.paused)return;
-  if(owFor!==cur){owFor=cur;OW=sched(cur);OW.forEach(function(o){o.m0=o.t0<now;o.m1=o.t1<now});say(pick('start',SAY.start),0)}
-  if(cuesFor!==cur&&VIZ&&VIZ[two(cur+1)]){cuesFor=cur;CUES=(VIZ[two(cur+1)].cues||[]).map(function(c){return {t:c[0],k:c[1],w:c[2]||'b',m:c[3]||'',s:c[0]<now-2?3:0,h:c[0]<now,a:c[0]<now}})}
+  if(cuesFor!==cur&&VIZ&&VIZ[two(cur+1)]){cuesFor=cur;CUES=(VIZ[two(cur+1)].cues||[]).map(function(c){return {t:c[0],k:c[1],w:c[2]||'b',m:c[3]||'',s:c[0]<now-2?3:0,h:c[0]<now,a:c[0]<now}});
+    G.tut=tutOn()&&now<3?tutPlan():null;if(G.tut){owFor=cur;OW=G.tut.ow}}
+  if(owFor!==cur&&(cuesFor===cur||!tutOn())){owFor=cur;OW=sched(cur);OW.forEach(function(o){o.m0=o.t0<now;o.m1=o.t1<now});say(pick('start',SAY.start),0)}
   var dt=Math.min(.25,Math.max(0,now-G.lastT));G.lastT=now;
   if(G.pend){var pn=performance.now();if(pn-G.msgT>=2300){var q=G.pend;G.pend=null;if(pn-q.t<4500)say(q.m,q.p)}}
-  OW.forEach(function(o){if(!o.m0&&now>=o.t0){o.m0=true;if(now<o.t0+1.5){if(L.hints)say(pick('out',SAY.out),1);sfx('door')}}if(!o.m1&&now>=o.t1){o.m1=true;if(now<o.t1+1.5){if(L.hints)say(pick('back',SAY.back),1);sfx('door')}}});
+  OW.forEach(function(o){if(!o.m0&&now>=o.t0){o.m0=true;if(now<o.t0+1.5){if(L.hints&&!(G.tut&&OW.indexOf(o)<2))say(pick('out',SAY.out),1);sfx('door')}}if(!o.m1&&now>=o.t1){o.m1=true;if(now<o.t1+1.5){if(L.hints&&!(G.tut&&OW.indexOf(o)<1))say(pick('back',SAY.back),1);sfx('door')}}});
   CUES.forEach(function(c){
     if(c.k!=='l'&&!c.h&&now>=c.t-L.lead){c.h=true;if(L.lead&&now<c.t-1)say(c.k==='e'?pick('pe',PRE.e):pick('p'+c.w,PRE['s'+(c.w==='r'?'r':'b')]),3)}
     if(c.k==='l'&&!c.h&&now>=c.t+.1){c.h=true;if(now<c.t+1){if(L.hints&&c.m)say(c.m,3);sfx('mm')}}
@@ -216,6 +256,7 @@ function tick(now){
       if(ctxSay('talk','glare',G.loud>.7?SAY.loud[0]:pick('glare',SAY.glare))){staff(-2*(L.glare/12));G.oops++;G.streak=0;sfx('shh')}}}
   else G.ctx.talk='';
   G.date=Math.max(0,Math.min(100,G.date+dD*dt));G.staff=Math.max(0,Math.min(100,G.staff+dS*dt));G.dR=dD;G.sR=dS;
+  if(G.tut){G.date=Math.max(30,G.date);G.staff=Math.max(34,G.staff);tutTick(now,os,dt)}else tutBtn('');
   if(G.frac>=1){var w=Math.floor(G.frac);G.score+=w;G.frac-=w}
   // now and then, a word about the room: how far a voice will carry depends on the band
   if(L.hints&&now>WARM+4&&performance.now()-G.roomT>24000&&performance.now()-G.msgT>4000){
@@ -254,6 +295,7 @@ a.addEventListener('ended',function(){
     var opened=(!wasOpen[0]&&unlocked(1))?1:(!wasOpen[1]&&unlocked(2))?2:0;save();sfx('clear');
     var info=['GRADE '+gr+'  MOMENTS '+G.hits+'/'+CUES.length,'THIS TUNE +'+pts,'TONIGHT '+tot];
     got.slice(0,3).forEach(function(id){STAMPS.forEach(function(s){if(s[0]===id)info.push('STAMP: '+s[1])})});
+    if(G.tut)info.push('PRACTICE IS OVER.','NOW IT COUNTS.');
     if(opened)info.push(LV[opened].n+' IS OPEN');if(last)info.push('YOUR SWEETHEART WANTS','TO COME BACK NEXT YEAR.');
     pm={title:last?'YOU CLOSED THE PLACE':'STAGE CLEAR',tc:GR,info:info,sel:0,auto:last?0:9000,
       items:last?[['TITLE',function(){leave('title')}],['SHARE YOUR NIGHT',function(){shareNote('clear')}],['MERCH TABLE',function(){leave('merch')}]]:[['NEXT TUNE',function(){startStage(was+1,true)}],['STAGE SELECT',function(){stageSel=was+3;leave('stages')}]]};
@@ -355,6 +397,7 @@ function padPress(i){if(screen!=='play'||pm)return;
 function layout(){
   var b=[$('b1'),$('b2'),$('b3'),$('b4')],inPlay=screen==='play',game=mode==='game',i,
     L=game?['Clap','Woot','Talk','Pause']:['< Prev',a.paused?'Play':'Pause','Next >','Menu'],Kh=game?['C','W','T','Esc']:['Left','Space','Right','Esc'],C=game?['','r','g']:['q','q','q'];
+  tutBtn.cur='';
   for(i=0;i<4;i++){if(b[i].textContent!==L[i])b[i].textContent=L[i];b[i].setAttribute('data-k',Kh[i]);if(i<3)b[i].className=C[i];b[i].disabled=!inPlay||!!pm}
   $('pad').className='pad'+(!inPlay||pm?' dim':'');playing=inPlay&&!pm;awake(inPlay&&!a.paused);$('buy').hidden=!(screen==='merch'&&!showQR&&!pm);$('screen').className='screen'+(screen==='merch'&&showQR?' flat':'');if(screen!=='merch')$('tipbox').hidden=true;fit()}
 $('buy').addEventListener('mouseenter',function(){if(merchSel!==1){merchSel=1;live(label());render()}});$('buy').addEventListener('focus',function(){merchSel=1;render()});$('buy').addEventListener('click',function(){note=framed?'OPENING THE SHOP IN A NEW TAB.':'';render();setTimeout(function(){try{$('buy').blur()}catch(e){}},0)});
